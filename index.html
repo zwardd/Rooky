@@ -45,6 +45,7 @@ main { max-width: 76rem; margin: 0 auto; padding: 1.75rem clamp(1rem, 3vw, 2rem)
 .btn:active:enabled { transform: translateY(4px); box-shadow: 0 0 0 color-mix(in srgb, var(--face) 68%, #000); }
 .btn:disabled { opacity: .55; cursor: default; }
 .primary { --face: var(--pen); color: var(--on-pen); }
+.btn.green { --face: var(--good); color: #fff; }
 .wide { width: 100%; padding-block: .85rem; font-size: 1.1rem; }
 .row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .row:not(:has(> :not([hidden]))) { display: none; }
@@ -2933,7 +2934,7 @@ const OPENINGS = [
   },
   {
     name: "King's Indian Defense",
-    about: 'Works against every White opening other than 1. e4: 1. d4, 1. c4, 1. Nf3 and quiet setups like the London. You use the same setup every time, then attack.',
+    about: 'Works against every White opening other than 1. e4. You use the same setup every time, then attack.',
     side: 'black',
     moves: 'd4 Nf6 c4 g6',
     chapters: [
@@ -3650,6 +3651,18 @@ function makeCoach(always) {
   return { el, why, tell };
 }
 
+// The keys of Chess.com: left and right go one move, up and down jump to the start and the end. Returns what turns them off.
+function arrowKeys(back, forward, first, last, busy = () => document.querySelector('dialog')) {
+  const keys = e => {
+    const act = { ArrowLeft: back, ArrowRight: forward, ArrowUp: first, ArrowDown: last, Home: first, End: last }[e.key];
+    if (!act || busy(e) || e.ctrlKey || e.altKey || e.metaKey) return;
+    e.preventDefault();
+    act();
+  };
+  document.addEventListener('keydown', keys);
+  return () => document.removeEventListener('keydown', keys);
+}
+
 // The list of moves so far.
 function makeSheet(white) {
   const body = h('tbody'), el = h('div', { className: 'moves' }, h('table', { className: 'sheet' }, h('thead', {}, h('tr', {}, ...['#', 'White', 'Black'].map(t => h('th', { scope: 'col', textContent: t })))), body));
@@ -4131,9 +4144,11 @@ function playScreen(course, plan) {
   const track = h('div', { className: lines.length > 80 ? 'track tight' : 'track', ariaHidden: 'true' }, ...segments.values());
   const hint = button('btn', () => reveal(), 'Hint');
   const next = button('btn primary wide', () => rounds.length ? startRound() : results());
+  const skip = button('btn green wide', () => { rounds.shift(); next.onclick(); }, 'Next drill'); // the line stays unlearned, so it comes back another day
+  skip.hidden = true;
   const stats = h('div', { className: 'stats' });
   const info = h('div', { className: 'info' }, name, study, track, count);
-  const side = h('div', { className: 'side' }, info, coach, h('div', { className: 'row' }, hint, next), sheet.el, stats);
+  const side = h('div', { className: 'side' }, info, coach, h('div', { className: 'row' }, hint, next, skip), sheet.el, stats);
 
   const state = () => ply ? line.steps[ply - 1].state : START;
   const last = () => ply ? [line.steps[ply - 1].from, line.steps[ply - 1].to] : [];
@@ -4168,7 +4183,7 @@ function playScreen(course, plan) {
 
   function startRound() {
     const round = rounds[0];
-    next.hidden = true;
+    next.hidden = skip.hidden = true;
     if (round.intro) {
       rounds.shift();
       const steps = shared(round.intro.lines), { from, to, state } = steps.at(-1) ?? { state: START };
@@ -4250,7 +4265,7 @@ function playScreen(course, plan) {
       segment.className = 'again';
       if (learning) rounds.unshift(round); else rounds.push(round);
       sound('again');
-      tell('again', 'Finished, with help', learning ? 'Play it once more without help.' : 'This line goes to the end. It comes back until you get it right.');
+      tell('again', 'Finished, with help', learning ? 'Play it once more without help, or move on. It comes back next time.' : 'This line goes to the end. It comes back until you get it right.');
     } else {
       segment.className = 'done';
       learn(line);
@@ -4260,17 +4275,19 @@ function playScreen(course, plan) {
     }
     progress();
     ask(slipped && learning ? 'Try again' : rounds.length ? 'Next line' : 'Finish');
+    skip.hidden = !(slipped && learning);
+    skip.textContent = rounds.length > 1 ? 'Next drill' : 'Finish';
   }
 
   function results() {
-    const clean = lines.length - missed.size;
+    const clean = lines.length - missed.size, skipped = learning ? lines.filter(l => segments.get(l).className !== 'done').length : 0;
     sound('done');
     confetti();
     name.textContent = learning ? title : 'Drill complete';
     study.textContent = '';
     side.replaceChildren(info,
-      h('div', { className: 'score' }, h('b', { textContent: learning ? 'Learned!' : `${clean} / ${lines.length}` }),
-        learning ? `You played ${lines.length === 1 ? 'the line' : `all ${plural(lines.length)}`} from memory.` : clean === lines.length ? 'Perfect. Every line right the first time.' : 'right the first time'),
+      h('div', { className: 'score' }, h('b', { textContent: skipped ? `${lines.length - skipped} / ${lines.length}` : learning ? 'Learned!' : `${clean} / ${lines.length}` }),
+        skipped ? `learned. The ${skipped === 1 ? 'line you skipped comes' : `${skipped} lines you skipped come`} back next time.` : learning ? `You played ${lines.length === 1 ? 'the line' : `all ${plural(lines.length)}`} from memory.` : clean === lines.length ? 'Perfect. Every line right the first time.' : 'right the first time'),
       ...missed.size ? [h('div', { className: 'redo' }, h('strong', { textContent: 'Needed another go' }), ...[...missed.keys()].map(l => h('div', { textContent: `${from(l)}: ${l.name}` })))] : [],
       ...actions.map(([text, go], i) => button(i ? 'btn wide' : 'btn primary wide', go, text)),
       button('btn wide', goUp(back), course ? 'Back to chapters' : 'Back to Drill Shuffle'));
@@ -4305,15 +4322,17 @@ function positions() {
 
 // side: the color at the bottom of the board.
 function explorerScreen(side = homeSide, trail = []) {
-  const white = side === 'white', steps = [...trail], map = positions();
+  const white = side === 'white', steps = [...trail], undone = [], map = positions();
   const board = makeBoard(!white, (from, to, dragged) => go({ from, to }, !dragged)), gauge = makeGauge(!white), sheet = makeSheet(white), { el: coach, why, tell } = makeCoach(true);
   const stats = h('div', { className: 'stats' }), places = h('div', { className: 'places' });
   const state = () => steps.at(-1)?.state ?? START;
-  const undo = button('btn', () => { steps.pop(); draw(); }, 'Take back'), reset = button('btn', () => { steps.length = 0; draw(); }, 'Start over');
+  const travel = (from, to, all, slide) => { if (!from.length) return; do to.push(from.pop()); while (all && from.length); if (slide) knockFor(steps.at(-1)); draw(slide); };
+  const undo = button('btn', () => travel(steps, undone), 'Take back'), reset = button('btn', () => { steps.length = undone.length = 0; draw(); }, 'Start over');
 
   function go(move, slide) {
     const before = state(), known = [...map.get(spot(before))?.next.values() ?? []].find(({ step }) => step.from === move.from && step.to === move.to)?.step;
     steps.push(known ? { ...known, before, state: play(before, known, known.san.match(/=(.)/)?.[1]) } : { san: notate(before, move), ...move, before, state: play(before, move) });
+    if (undone.pop()?.san !== steps.at(-1).san) undone.length = 0; // another move: the old ones are gone
     knockFor(steps.at(-1));
     draw(slide);
   }
@@ -4357,6 +4376,7 @@ function explorerScreen(side = homeSide, trail = []) {
   show(null, h('div', { className: 'game' }, gauge.el, board.el,
     h('div', { className: 'side' }, h('div', { className: 'title' }, heading('Explorer'), tool('flip', 'Flip the board', () => explorerScreen(white ? 'black' : 'white', steps)), tool('gear', 'Settings', openSettings)),
       coach, h('div', { className: 'row' }, undo, reset), stats, places, sheet.el)));
+  leave = arrowKeys(() => travel(steps, undone), () => travel(undone, steps, false, true), () => travel(steps, undone, true), () => travel(undone, steps, true));
   draw();
 }
 
@@ -4851,14 +4871,8 @@ function reviewScreen(game, report, white, back, jump) {
 
   page(game, () => examScreen(game, ply || undefined, back), section === 'review' ? 'games' : 'insights');
   show(back, h('div', { className: 'game review' }, h('h1', { tabIndex: -1, className: 'hide', textContent: `Game review: ${nameOf(tags, true)} against ${nameOf(tags, false)}` }), gauge.el, board.el, side));
-  const keys = e => {
-    const act = { ArrowLeft: () => step(-1), ArrowRight: () => step(1), Home: () => go(0), End: () => go(last) }[e.key];
-    if (!act || document.querySelector('dialog') || e.ctrlKey || e.altKey || e.metaKey) return;
-    e.preventDefault();
-    act();
-  };
-  document.addEventListener('keydown', keys);
-  leave = () => { turn++; document.removeEventListener('keydown', keys); worker?.terminate(); };
+  const keysOff = arrowKeys(() => step(-1), () => step(1), () => go(0), () => go(last));
+  leave = () => { turn++; keysOff(); worker?.terminate(); };
   if (jump) go(jump); else summary();
 }
 
@@ -4995,15 +5009,9 @@ function analysisBoard([side = 'white', trail = [], from = START, count = 0] = [
   };
 
   seat();
-  const keys = e => {
-    const act = { ArrowLeft: () => go(cur.parent ?? cur), ArrowRight: () => go(cur.kids[0] ?? cur, true), Home: () => go(root), End: () => go(end(cur)) }[e.key];
-    if (!act || e.target === box || e.ctrlKey || e.altKey || e.metaKey) return;
-    e.preventDefault();
-    act();
-  };
-  const dialog = h('dialog', { className: 'full', ariaLabel: 'Analysis board', onclose: () => { dialog.remove(); document.removeEventListener('keydown', keys); worker?.terminate(); worker = undefined; } },
+  const keysOff = arrowKeys(() => go(cur.parent ?? cur), () => go(cur.kids[0] ?? cur, true), () => go(root), () => go(end(cur)), e => e.target === box);
+  const dialog = h('dialog', { className: 'full', ariaLabel: 'Analysis board', onclose: () => { dialog.remove(); keysOff(); worker?.terminate(); worker = undefined; } },
     h('div', { className: 'top' }, h('h2', { textContent: 'Analysis' }), button('btn primary', () => dialog.close(), 'Close')), h('div', { className: 'game review' }, gauge.el, board.el, panel));
-  document.addEventListener('keydown', keys);
   document.body.append(dialog);
   overlay(dialog);
   go(plant(from, count, trail));
@@ -5089,7 +5097,7 @@ function botScreen() {
 }
 
 function botGame(level, lines, saved = {}) {
-  let target = saved.target ?? lines[Math.floor(Math.random() * lines.length)], over = null, turn = 0, strayed = saved.strayed ?? null, gone = false, worker, queue = Promise.resolve();
+  let target = saved.target ?? lines[Math.floor(Math.random() * lines.length)], over = null, turn = 0, strayed = saved.strayed ?? null, gone = false, worker, queue = Promise.resolve(), seen; // seen: how many moves the board shows while you look back
   const side = target.course.side, white = side === 'white', mine = lines.filter(l => l.course.side === side), steps = saved.steps ?? [];
   const now = () => steps.at(-1)?.state ?? START, myTurn = () => now().white === white;
   const board = makeBoard(!white, attempt), sheet = makeSheet(white), status = h('strong', { role: 'status' }), opening = h('p', { className: 'mute opened' });
@@ -5103,6 +5111,7 @@ function botGame(level, lines, saved = {}) {
 
   function draw(slide) {
     const last = steps.at(-1), state = now();
+    seen = steps.length;
     board.draw(state, { last: last && [last.from, last.to], slide: slide && [last.from, last.to], active: !over && myTurn() });
     sheet.draw(steps);
     sheet.el.hidden = false;
@@ -5116,6 +5125,15 @@ function botGame(level, lines, saved = {}) {
       const lead = sum(w) - sum(!w);
       who.taken.innerHTML = [...'pnbrq'].map(t => pieceSvg((w ? 'b' : 'w') + t).repeat(Math.max(0, full[t] - count(w ? t : t.toUpperCase())))).join('') + (lead > 0 ? `<b>+${lead}</b>` : '');
     }
+  }
+  function look(count) {
+    const forward = count === seen + 1, step = steps[count - 1];
+    if (count < 0 || count > steps.length || count === seen || board.el.querySelector('.promotion')) return;
+    if (forward) knockFor(step);
+    if (count === steps.length) return draw(forward);
+    seen = count;
+    board.draw(step?.state ?? START, { last: step && [step.from, step.to], slide: forward && [step.from, step.to] });
+    status.textContent = 'Looking back. Press the down arrow to return.';
   }
   function push(step, slide) {
     steps.push(step);
@@ -5184,7 +5202,8 @@ function botGame(level, lines, saved = {}) {
   page('versus', () => botGame(level, lines, { target, strayed, steps, over }), 'bots');
   show(['Bots', botScreen, 'bots'], h('div', { className: 'game versus' }, h('h1', { className: 'hide', tabIndex: -1, textContent: `Game against Rooky Bot, ${level}` }), table, panel));
   panel.append(h('div', { className: 'coach learning' }, h('div', { className: 'say' }, status)), opening, sheet.el, h('div', { className: 'row' }, undo, resign));
-  leave = () => { gone = true; turn++; worker?.terminate(); };
+  const keysOff = arrowKeys(() => look(seen - 1), () => look(seen + 1), () => look(0), () => look(steps.length));
+  leave = () => { gone = true; turn++; keysOff(); worker?.terminate(); };
   openBook();
   draw();
   if (saved.over) finish(...saved.over, true); else if (!myTurn()) reply();
@@ -5192,15 +5211,16 @@ function botGame(level, lines, saved = {}) {
 
 // ---------- Your games ----------
 // A player's games in batches, newest first. last: how the board stood at the end, when the site says so.
+// rated: Lichess names it in no tag, but only rated games carry a rating change.
 async function* batches({ site, name }) {
   if (site === 'Chess.com') {
-    for await (const games of months(name)) yield games.flatMap(g => readPgn(g.pgn).slice(0, 1).map(game => ({ ...game, id: g.url, last: g.fen })));
+    for await (const games of months(name)) yield games.flatMap(g => readPgn(g.pgn).slice(0, 1).map(game => ({ ...game, id: g.url, last: g.fen, rated: g.rated })));
     return;
   }
   for (let until = ''; ;) {
     const url = `https://lichess.org/api/games/user/${encodeURIComponent(name)}?max=100&clocks=true&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence${until}`;
     const games = readPgn(await (await get(url, 'Lichess', `There is no player called \u201c${name}\u201d on Lichess.`)).text());
-    yield games.map(game => ({ ...game, id: game.tags.Site }));
+    yield games.map(game => ({ ...game, id: game.tags.Site, rated: 'WhiteRatingDiff' in game.tags }));
     if (games.length < 100) return;
     until = `&until=${timeOf(games.at(-1).tags) - 1}`;
   }
@@ -5255,7 +5275,7 @@ function gameCard(game, big, open) {
   return el;
 }
 
-const sift = { speed: 'All', side: 'Any', result: 'Any' };
+const sift = { speed: 'All', side: 'Any', result: 'Any', rated: 'Any' };
 let gameView = 'tiles';
 try { if (localStorage.getItem('rooky-view') === 'list') gameView = 'list'; } catch { /* storage blocked: tiles */ }
 function gamesScreen({ shownCount = 24, pasted } = {}) {
@@ -5266,7 +5286,7 @@ function gamesScreen({ shownCount = 24, pasted } = {}) {
   const open = game => { try { game.steps = movesOf(game); } catch (e) { return say(e.message, true); } examScreen(game); };
   const lay = games => { list.className = gameView === 'tiles' ? 'tiles' : 'games'; list.replaceChildren(...games.map(g => gameCard(g, gameView === 'tiles', () => open(g)))); };
 
-  const passes = g => (sift.speed === 'All' || speedOf(g.tags) === sift.speed) && (sift.side === 'Any' || mySide(g) === (sift.side === 'White')) && (sift.result === 'Any' || outcome(g) === sift.result);
+  const passes = g => (sift.speed === 'All' || speedOf(g.tags) === sift.speed) && (sift.side === 'Any' || mySide(g) === (sift.side === 'White')) && (sift.result === 'Any' || outcome(g) === sift.result) && (sift.rated === 'Any' || g.rated === (sift.rated === 'Rated'));
   async function fill() {
     const mine = ++run, alive = () => mine === run && list.isConnected;
     more.hidden = true;
@@ -5339,7 +5359,8 @@ function gamesScreen({ shownCount = 24, pasted } = {}) {
   const filters = h('div', { className: 'filters', hidden: !player.name },
     segs('Time control', ['All', 'Bullet', 'Blitz', 'Rapid', 'Daily'], sift.speed, set('speed'), id => id === 'All' ? [] : speedIcon(id)),
     segs('Color', [['Any', 'Both Colors'], 'White', 'Black'], sift.side, set('side')),
-    segs('Result', [['Any', 'All Results'], 'Won', 'Lost', ['Drawn', 'Draw']], sift.result, set('result')), views);
+    segs('Result', [['Any', 'All Results'], 'Won', 'Lost', ['Drawn', 'Draw']], sift.result, set('result')),
+    segs('Rated or unrated', [['Any', 'All Games'], 'Rated', 'Unrated'], sift.rated, set('rated')), views);
   const empty = player.name ? [] : [h('section', { className: 'panel hello' }, icon('user'), h('div', {}, h('h2', { textContent: 'See Your Own Games Here' }), h('p', { className: 'mute', textContent: 'Add your username once, and your games load by themselves.' })), button('btn primary', () => askName(), 'Add Username'))];
   page('games', () => gamesScreen({ shownCount, pasted }));
   show(null, h('div', { className: 'title' }, heading('Game Review'), pasteButton), drawer, ...empty, filters, note, list, h('div', { className: 'center' }, more));
@@ -5804,11 +5825,11 @@ function insightsScreen() {
   if (insight?.who !== who) insight = undefined;
   const go = button('btn primary', () => analyzeGames(), insight ? 'Analyze Again' : 'Analyze My Games');
   const pick = key => value => { scope[key] = value; store('rooky-scope', scope); };
-  const controls = h('div', { className: insight ? 'filters' : 'filters tall' }, h('div', {}, h('span', { className: 'mute', textContent: 'Last games' }), segs('How many games', [10, 25, 50, 100, 200, 500], scope.count, pick('count'))),
+  const controls = h('div', { className: insight ? 'filters' : 'filters tall' }, h('div', {}, h('span', { className: 'mute', textContent: 'Last rated games' }), segs('How many games', [10, 25, 50, 100, 200, 500], scope.count, pick('count'))),
     h('div', {}, h('span', { className: 'mute', textContent: 'Time control' }), segs('Time control', ['All', 'Bullet', 'Blitz', 'Rapid', 'Daily'], scope.speed, pick('speed'), id => id === 'All' ? [] : speedIcon(id))), ...insight ? [] : [go]);
   if (!insight) {
     show(null, heading('Insights'), h('section', { className: 'panel first' }, h('div', { className: 'face' }, icon('chart')), h('h2', { textContent: 'Find Your Strengths and Weaknesses' }),
-      h('p', { className: 'mute', textContent: `Stockfish looks at every move in your last games on ${player.site}. Then you see what costs you games, with the exact moments, and puzzles to fix it. The more games, the better the picture.` }), controls));
+      h('p', { className: 'mute', textContent: `Stockfish looks at every move in your last rated games on ${player.site}. Then you see what costs you games, with the exact moments, and puzzles to fix it. The more games, the better the picture.` }), controls));
     return;
   }
   const tabs = ['Overview', 'Tactics', 'Openings', 'Time', 'More Stats'], body = h('div', { className: 'insight' });
@@ -5826,10 +5847,10 @@ async function analyzeGames() {
   const fail = message => { text.textContent = message; text.className = 'note bad'; fillBar.parentNode.hidden = true; };
   let games;
   try {
-    const wanted = g => mySide(g) !== undefined && (scope.speed === 'All' || speedOf(g.tags) === scope.speed) && (g.body.match(/\d+\.\s/g) ?? []).length >= 8;
+    const wanted = g => g.rated && mySide(g) !== undefined && (scope.speed === 'All' || speedOf(g.tags) === scope.speed) && (g.body.match(/\d+\.\s/g) ?? []).length >= 8;
     games = await gather(openLibrary(), scope.count, wanted, () => !gone, n => { text.textContent = `Getting your games... ${n} so far`; });
     if (gone) return;
-    if (!games.length) return fail(`No ${scope.speed === 'All' ? '' : `${scope.speed.toLowerCase()} `}games with at least 8 moves found for \u201c${player.name}\u201d.`);
+    if (!games.length) return fail(`No rated ${scope.speed === 'All' ? '' : `${scope.speed.toLowerCase()} `}games with at least 8 moves found for \u201c${player.name}\u201d.`);
     await openBook();
     if (games.some(g => !glances[g.id])) crew = await Promise.all(Array.from({ length: Math.min(8, Math.max(1, navigator.hardwareConcurrency >> 1), games.length) }, bootEngine));
   } catch (e) { return gone || fail(e.message?.length > 5 ? e.message : 'This browser can\u2019t run the chess engine.'); }
