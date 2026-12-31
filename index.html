@@ -166,12 +166,15 @@ label.line:hover { background: var(--raised); }
 /* Learn, drill and explorer: the board fills the window */
 body:has(.game) .site > div { max-width: none; padding-block: .15rem; }
 body:has(.game) main { max-width: none; padding: .95rem 1rem; }
-.game { --side: clamp(18rem, 27vw, 32rem); --size: min(100dvh - 5.2rem, 100vw - var(--side) - 7.5rem); display: grid; grid-template-columns: auto var(--size) minmax(0, var(--side)); gap: 1.3rem 1.6rem; justify-content: center; }
-.game > .board { align-self: start; }
-.game > .side { display: flex; flex-direction: column; gap: .8rem; height: var(--size); min-height: 24rem; margin: -.35rem; padding: .35rem; overflow-y: auto; }
+.game { --tray: 2.2rem; --side: clamp(18rem, 27vw, 32rem); --size: min(100dvh - 9.4rem, 100vw - var(--side) - 7.5rem); display: grid; grid-template-columns: auto var(--size) minmax(0, var(--side)); gap: 1.3rem 1.6rem; justify-content: center; }
+.table { align-self: start; }
+.table > .taken { height: var(--tray); margin: 0 0 0 -.3rem; padding-bottom: .7rem; } /* .7rem: the board's wooden frame */
+.table > .board ~ .taken { padding: .7rem 0 0; }
+.table > .taken svg { width: 1.45rem; height: 1.45rem; margin-right: -.6rem; }
+.game > .side { display: flex; flex-direction: column; gap: .8rem; height: calc(var(--size) + 2 * var(--tray)); min-height: 24rem; margin: -.35rem; padding: .35rem; overflow-y: auto; }
 .side > * { flex: none; }
 .side > .moves { flex: 1 1 6rem; min-height: 3.4rem; overflow-y: auto; border-radius: 10px; }
-.gauge { position: relative; width: 1.9rem; height: var(--size); border-radius: 4px; overflow: hidden; background: #2c2f35; }
+.gauge { position: relative; width: 1.9rem; height: var(--size); margin-top: var(--tray); border-radius: 4px; overflow: hidden; background: #2c2f35; }
 .gauge i { position: absolute; inset: auto 0 0; height: var(--white, 50%); background: #f5f5f2; transition: height .45s, width .45s; }
 .gauge.flip i { inset: 0 0 auto; }
 .gauge b { position: absolute; inset: auto 0 .3rem; text-align: center; font-size: .74rem; font-weight: 600; line-height: 1.2; color: #2c2f35; }
@@ -389,7 +392,7 @@ a.btn { color: inherit; text-decoration: none; text-align: center; }
   .game { --size: min(100vw - 2.1rem, 78dvh); grid-template-columns: var(--size); gap: 1rem; }
   .game > .side { height: auto; min-height: 0; margin: 0 -.4rem; padding: 0 .4rem; overflow: visible; }
   .side > .moves { flex: none; max-height: 14rem; }
-  .gauge { width: auto; height: 1.15rem; margin-bottom: -.2rem; }
+  .gauge { width: auto; height: 1.15rem; margin: 0 0 -.6rem; }
   .gauge i, .gauge.flip i { inset: 0 auto 0 0; width: var(--white, 50%); height: auto; }
   .gauge.flip i { inset: 0 0 0 auto; }
   .gauge b, .gauge.black.flip b { inset: .13rem auto auto .5rem; }
@@ -453,10 +456,10 @@ main { max-width: 108rem; padding-top: 1.6rem; }
 #shade { position: fixed; z-index: 29; inset: 0; background: rgb(8 16 24 / .5); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .menu-open:not(.docked) #shade { opacity: 1; pointer-events: auto; }
 
-.game { --side: clamp(18rem, 27vw, 36rem); --size: min(100dvh - 5.2rem, 100vw - var(--nav) - var(--side) - 7.5rem); }
-.docked.menu-open .site.bare ~ main .game { --size: min(100dvh - 2.6rem, 100vw - var(--nav) - var(--side) - 7.5rem); }
+.game { --side: clamp(18rem, 27vw, 36rem); --size: min(100dvh - 9.4rem, 100vw - var(--nav) - var(--side) - 7.5rem); }
+.docked.menu-open .site.bare ~ main .game { --size: min(100dvh - 6.8rem, 100vw - var(--nav) - var(--side) - 7.5rem); }
 .versus { --size: min(100dvh - 11.8rem, 100vw - var(--nav) - var(--side) - 5rem); }
-.full .game { --size: min(100dvh - 5.2rem, 100vw - var(--side) - 7.5rem); }
+.full .game { --size: min(100dvh - 9.4rem, 100vw - var(--side) - 7.5rem); }
 .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 31rem), 1fr)); }
 .sides { max-width: 34rem; }
 .opening { grid-template-columns: clamp(16rem, 20vw, 22rem) minmax(0, 1fr); }
@@ -524,7 +527,7 @@ dialog.small { width: min(30rem, calc(100vw - 2rem)); }
 .color.black { background: #2c2f35; box-shadow: 0 0 0 1px rgb(255 255 255 / .35); }
 
 /* Puzzles */
-.solo { --size: min(100dvh - 5.2rem, 100vw - var(--nav) - var(--side) - 5rem); grid-template-columns: var(--size) minmax(0, var(--side)); }
+.solo { --size: min(100dvh - 9.4rem, 100vw - var(--nav) - var(--side) - 5rem); grid-template-columns: var(--size) minmax(0, var(--side)); }
 .puzzle-home { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 1.6rem; align-items: start; margin-top: 1.3rem; }
 .puzzle-start { position: sticky; top: 1.4rem; display: grid; gap: 1.2rem; }
 .puzzle-start .seg { background: var(--sunk); }
@@ -2275,14 +2278,14 @@ const OPENINGS = [
           ["5...d6, 6...Bg4 Pin", "e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 d6 d4 Bg4 Qe2 {Steps out of the pin and faces the king on the e-file.} Ne7 Bxf4 {Wins the gambit pawn back and adds a guard to e5.} d5 h3 {Makes the bishop choose: give up the pair or back off.}"],
           ["5...Nc6", "e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 Nc6 d4 {Takes the whole center and opens your bishop's path to f4.} d5 Bxf4 {Wins the pawn back and guards e5.} Bg4 Bb5 {Pins the c6 knight, so it can't put pressure on d4.} Ne7 h3 {Asks the bishop to trade or leave. Either suits you.}"],
           ["5...Bb4", "e4 e5 Nc3 Nf6 f4 exf4 e5 Ng8 Nf3 Bb4 Bc4 {Aims at f7 and clears the way to castle.} Nc6 O-O {King safe, and the rook joins the f-file.} d6 Nd5 {Attacks the b4 bishop, c7 and the f4 pawn all at once.} Nge7 c3 {Chases the bishop and gets ready for d4.}"],
-          ["4...Qe7, 6...Nc6", "e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 {Breaks the pin on your e-pawn, so the f6 knight really is attacked.} Ng8 Nf3 {Develops, guards e5 and stops ...Qh4+.} Nc6 d4 {Supports e5 and lets your bishop hit f4.} d6 Nd5 {Hits the queen and c7 together.} Qd8 Nxc7+ {If the queen takes, exd6+ is check from your queen and hits theirs.}"],
-          ["4...Qe7, 6...d6 Queen Trap", "e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 Nf3 d6 Nd5 {Hits the queen and looks at c7.} Qd7 Nxc7+ {Bait. You want the queen on c7.} Qxc7 exd6+ {Your queen gives check while the pawn attacks theirs. The queen is lost.}"],
+          ["4...Qe7, 6...Nc6", "e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 {Breaks the pin on your e-pawn, so the f6 knight really is attacked.} Ng8 Nf3 {Develops, guards e5 and stops ...Qh4+.} Nc6 d4 {Supports e5 and lets your bishop hit f4.} d6 Nd5 {Hits the queen and c7 together.} Qd8 Nxc7+ {If the queen takes, exd6+ is check from your queen and hits theirs.} Qxc7 exd6+ {Check from your queen, and the pawn hits theirs.} Kd7 dxc7 {Takes the queen. It only cost you a knight.}"],
+          ["4...Qe7, 6...d6 Queen Trap", "e4 e5 Nc3 Nf6 f4 exf4 e5 Qe7 Qe2 Ng8 Nf3 d6 Nd5 {Hits the queen and looks at c7.} Qd7 Nxc7+ {Bait. You want the queen on c7.} Qxc7 exd6+ {Your queen gives check while the pawn attacks theirs. The queen is lost.} Kd8 dxc7+ {Takes the queen with check.}"],
           ["4...Ng4 Loses the Knight", "e4 e5 Nc3 Nf6 f4 exf4 e5 Ng4 Qxg4 {The knight was unprotected. Take it.} d5 Qxf4 {Gets away from the c8 bishop and picks up another pawn.} Nc6 d4 {Holds e5 and opens your bishop. You are a full piece up.}"],
         ] },
         { name: "Gambit Declined (3...Nc6)", about: "Black ignores your f-pawn and develops. Take on e5, then chase the knight with d4 and e5. Black falls behind while your center rolls forward.", lines: [
           ["5...Nc6, 7...Bb4", "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 {This is why 3...Nc6 is weak: you win time on the knight that takes back.} Nxe5 d4 {Hits the knight and builds a big center.} Nc6 e5 {Hits the other knight. Black keeps moving pieces backward.} Ng8 Nf3 {Guards e5 and stops queen checks on h4.} Bb4 d5 {Hits the c6 knight and gains more space.} Nce7 Qd4 {Attacks the b4 bishop and guards e5.} Bxc3+ bxc3 {Takes back and keeps the queen central. Black has no room to develop.}"],
           ["5...Nc6, 7...d6", "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 Nxe5 d4 Nc6 e5 Ng8 Nf3 d6 Bb5 {Pins the knight, so it can't help fight for e5.} Bd7 Qe2 {Backs up e5 and lines up with the king.} Be7 O-O {King safe. Black is still untangling.}"],
-          ["5...Nc6, 6...Qe7", "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 Nxe5 d4 Nc6 e5 Qe7 Qe2 {Breaks the pin on e5, so the knight on f6 is attacked for real.} Nxd4 exf6 {Take the knight. The queens come off next.} Qxe2+ Ngxe2 {Takes back and attacks the d4 knight.} Nxc2+ Kd1 {Attacks the knight. It can take the rook, but it won't get out.} Nxa1 Nd5 {Threatens Nxc7+, and the a1 knight is still trapped in the corner.}"],
+          ["5...Nc6, 6...Qe7", "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 Nxe5 d4 Nc6 e5 Qe7 Qe2 {Breaks the pin on e5, so the knight on f6 is attacked for real.} Nxd4 exf6 {Take the knight. The queens come off next.} Qxe2+ Ngxe2 {Takes back and attacks the d4 knight.} Nxc2+ Kd1 {Attacks the knight. It can take the rook, but it won't get out.} Nxa1 Nd5 {Threatens Nxc7+, and the a1 knight is still trapped in the corner.} Kd8 fxg7 {Hits the h8 rook, so Black has to answer.} Bxg7 Bg5+ {Develops with check.} f6 Nxf6 {Takes the pawn and sets up a discovered check. The a1 knight is still trapped, so you get that back too.}"],
           ["5...Ng6, 7...d6 Gets Mated", "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 Nxe5 d4 Ng6 e5 {Sends the other knight back to g8.} Ng8 Nf3 {Develops, guards e5 and stops ...Qh4+.} d6 Bc4 {Points straight at f7, the weakest square.} dxe5 O-O {Let Black grab pawns. Your rook is ready for the f-file.} exd4 Ng5 {Uncovers the rook. Three pieces now hit f7.} dxc3 Bxf7+ {Ignore the c3 pawn and drag the king out.} Ke7 Re1+ {The rook joins with check. Black has no good block.} Be6 Rxe6# {Checkmate. Bishop, knight and rook cover every escape.}"],
           ["5...Ng6, 7...Bb4", "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 Nxe5 d4 Ng6 e5 Ng8 Nf3 Bb4 Bc4 {Aims at f7 and gets ready to castle.} d5 exd6 {Takes en passant, so the bishop stays on its strong diagonal.} Bxd6 O-O {King safe with an open f-file and the better center.}"],
           ["5...Ng6, 6...Qe7", "e4 e5 Nc3 Nf6 f4 Nc6 fxe5 Nxe5 d4 Ng6 e5 Qe7 Qe2 {Breaks the pin on e5, so the f6 knight has to move.} Ng8 Nf3 {Guards e5 and keeps developing while Black goes backward.} d6 Nd5 {Hits the queen and c7. If the queen leaves the e-file, Nxc7+ or exd6+ follows.} Kd8 Nxe7 {Black defended c7 and left the queen. Take it.}"],
@@ -2303,7 +2306,7 @@ const OPENINGS = [
         ] },
         { name: "Sidelines on Move 2", about: "Rarer second moves, plus 3...Bc5 against the gambit. Several of them lose a pawn or more if you know the reply.", lines: [
           ["2...Bc5, 3...d6", "e4 e5 Nc3 Bc5 Nf3 {Attacks e5 right away.} d6 d4 {Opens the center and gains time on the c5 bishop.} exd4 Nxd4 {Strong central knight and more space.} Nf6 Bg5 {Pins the f6 knight to the queen.} h6 Bh4 {Keeps the pin.} O-O Qd3 {Connects your pieces and prepares to castle long.}"],
-          ["2...Bc5, 3...Nc6 Fork Trick", "e4 e5 Nc3 Bc5 Nf3 Nc6 Nxe5 {A short-term sacrifice. You get the piece back next move.} Nxe5 d4 {Forks the bishop and the knight.} Bxd4 Qxd4 {Takes back with a dominant queen that also hits the e5 knight.} Qf6 Nb5 {Guards your queen against tricks and threatens the fork on c7.}"],
+          ["2...Bc5, 3...Nc6 Fork Trick", "e4 e5 Nc3 Bc5 Nf3 Nc6 Nxe5 {A short-term sacrifice. You get the piece back next move.} Nxe5 d4 {Forks the bishop and the knight.} Bxd4 Qxd4 {Takes back with a dominant queen that also hits the e5 knight.} Qf6 Nb5 {Guards your queen against tricks and threatens the fork on c7.} c6 Nd6+ {The pawn hits your knight, so leave with check.} Ke7 Nf5+ {Check again, and the knight guards your queen. Black's king is stuck in the middle.}"],
           ["2...Bc5, 3...Nf6 Loses a Pawn", "e4 e5 Nc3 Bc5 Nf3 Nf6 Nxe5 {The e-pawn had no guard. Take it.} d6 Nf3 {Step back and keep the extra pawn.} O-O d4 {Takes the center and hits the bishop.} Bb4 Bd3 {Guards e4 and gets ready to castle, a pawn up.}"],
           ["2...Bb4", "e4 e5 Nc3 Bb4 Qg4 {The bishop left f8, so g7 has no guard.} Nf6 Qxg7 {Takes the pawn. The queen can get back out.} Rg8 Qh6 {Steps away from the rook and still bothers the f6 knight.} Rg6 Qe3 {The queen goes home to a safe central square.} Nc6 Nd5 {Hits the b4 bishop, c7 and the f6 knight.}"],
           ["2...Qf6", "e4 e5 Nc3 Qf6 Nd5 {Punishes the early queen: it hits f6 and c7.} Qd6 d4 {Open the center while Black's queen is in the way.} Nf6 dxe5 {Opens the d-file and hits the queen again.} Qxe5 Be2 {Calm development. Nf3 comes next and hits the queen once more.}"],
@@ -2323,29 +2326,29 @@ const OPENINGS = [
         ] },
         { name: "Black Plays 5...Nc6", about: "Black attacks e5 instead of trading at once. Bb5 pins the knight. If Black's queen goes hunting for pawns, castle and go after the king.", lines: [
           ["9...Qxc2, 11...Qxb5 Gets Mated", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 {Pins the knight, so it can't take on e5.} Nxc3 dxc3 {This time take with the d-pawn. It opens your c1 bishop at once.} Qh4+ g3 {Blocks the check and hits the queen.} Qe4+ Be3 {Blocks the check and offers c2. You want fast development.} Qxc2 Ne2 {Let Black eat pawns. You are about to castle with threats.} Qxb2 O-O {Threatens Qxf7+. Black's queen is far from home.} Qxb5 Qxf7+ {Black took the bishop, so go for the king.} Kd8 Nd4 {Hits the queen and c6, and sets up Bg5+.} Nxd4 Bg5+ {The only block is on e7, and it doesn't help.} Be7 Qxe7# {Checkmate. The bishop guards your queen.}"],
-          ["9...Qxc2, 11...Be6", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Nxc3 dxc3 Qh4+ g3 Qe4+ Be3 Qxc2 Ne2 Qxb2 O-O Be6 Nd4 {Hits both c6 and the e6 bishop.} O-O-O Bxc6 {Rips open the pawns in front of the king.}"],
+          ["9...Qxc2, 11...Be6", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Nxc3 dxc3 Qh4+ g3 Qe4+ Be3 Qxc2 Ne2 Qxb2 O-O Be6 Nd4 {Hits both c6 and the e6 bishop.} O-O-O Bxc6 {Rips open the pawns in front of the king.} bxc6 Nxc6 {Takes the pawn and hits the d8 rook.} Qa3 Nxd8 {Takes the rook. Your own rooks get the open files next.}"],
           ["9...Qxf3 Queen Trade", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Nxc3 dxc3 Qh4+ g3 Qe4+ Be3 Qxf3 Nxf3 {Queens are off. You have easy development and a strong e5 pawn.} Be7 O-O {King safe, and the rook takes the f-file.} a6 Ba4 {Keeps the pressure on the c6 knight.}"],
           ["7...Be7", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Nxc3 dxc3 Be7 Ne2 {Leaves the f-file open and lets the c1 bishop come to f4.} O-O Bf4 {Guards e5.} Be6 O-O-O {The rook goes straight to the d-file to hit d5.}"],
           ["6...Qh4+ Loses the Queen", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6 Bb5 Qh4+ g3 {Blocks the check. It looks like it loses a pawn, but it wins the queen.} Nxg3 hxg3 {Now your rook attacks the queen on h4.} Qxh1 Qxh1 {Your f3 queen guarded h1 the whole time. You win a queen and a knight for a rook and a pawn.}"],
         ] },
         { name: "Black Overprotects With 5...f5", about: "Black props up the e4 knight with a pawn. Kick it with d3 and take back on c3. The f-pawn has moved, so Black's king is short on cover.", lines: [
-          ["7...d4, 9...a6 Loses the Queen", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 {Kicks the knight off its strong square.} Nxc3 bxc3 {Takes toward the center and opens the b-file.} d4 Qg3 {Ignore the c3 pawn. The queen hits g7 and eyes the king.} dxc3 Be2 {Sets the trap: Bh5+ is coming.} a6 Bh5+ {Black missed it. Blocking with the g-pawn is the only way to save castling.} g6 Bxg6+ {Give the bishop to break the king open.} hxg6 Qxg6+ {The queen crashes in with check.} Kd7 e6+ {Pushes the king out into the open.} Kd6 e7+ {Your queen gives check while the pawn hits the queen on d8.} Kxe7 Bg5+ {Check through the king. The queen on d8 is lost.}"],
+          ["7...d4, 9...a6 Loses the Queen", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 {Kicks the knight off its strong square.} Nxc3 bxc3 {Takes toward the center and opens the b-file.} d4 Qg3 {Ignore the c3 pawn. The queen hits g7 and eyes the king.} dxc3 Be2 {Sets the trap: Bh5+ is coming.} a6 Bh5+ {Black missed it. Blocking with the g-pawn is the only way to save castling.} g6 Bxg6+ {Give the bishop to break the king open.} hxg6 Qxg6+ {The queen crashes in with check.} Kd7 e6+ {Pushes the king out into the open.} Kd6 e7+ {Your queen gives check while the pawn hits the queen on d8.} Kxe7 Bg5+ {Check through the king. The queen on d8 is lost.} Kd7 Bxd8 {Takes the queen. Trade pieces from here and win.}"],
           ["7...d4, 9...g6", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 Nxc3 bxc3 d4 Qg3 dxc3 Be2 g6 Bf3 {Bh5+ is stopped, so switch to the long diagonal.} Nc6 Bxc6+ {Leaves Black with broken pawns.} bxc6 Ne2 {Comes to pick up the c3 pawn, then castles.}"],
           ["7...d4, 8...Nc6", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 Nxc3 bxc3 d4 Qg3 Nc6 Be2 {Same idea: threaten Bh5+ and prepare to castle.} Be6 Bf3 {Best diagonal now, aimed at c6 and b7.} Qd7 Ne2 {Adds pressure on d4 and gets ready to castle.}"],
           ["7...Be6", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 Nxc3 bxc3 Be6 Ne2 {Heads for f4 to hit the bishop.} Nc6 Nf4 {Hits e6 and adds pressure on d5.} Qd7 Nxe6 {Takes Black's good bishop.} Qxe6 d4 {Locks the center. Your bishops will have good targets.}"],
         ] },
         { name: "Sidelines After 5. Qf3 and 5...f5", about: "Black's other tries: moving the e4 knight away after 5...f5, or guarding d5 and developing instead. You win at least a pawn in each one.", lines: [
-          ["5...f5, 6...Nc5", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 Nc5 Qxd5 {The knight stopped guarding d5. Take the pawn.} Qe7 d4 {Hits the c5 knight and guards e5.} Nc6 Qxc5 {Black forgot the knight. Take it, and if queens trade you are a piece up.}"],
+          ["5...f5, 6...Nc5", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 Nc5 Qxd5 {The knight stopped guarding d5. Take the pawn.} Qe7 d4 {Hits the c5 knight and guards e5.} Nc6 Qxc5 {Black forgot the knight. Take it, and if queens trade you are a piece up.} Qh4+ g3 {Blocks the check and hits the queen.} Bxc5 gxh4 {Takes the queen. You stay a piece up.}"],
           ["5...f5, 6...Ng5", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 f5 d3 Ng5 Bxg5 {Trades off the knight that attacked your queen.} Qxg5 Nxd5 {Wins a pawn and hits c7.} Kd8 h4 {Kicks the queen again before you develop.}"],
-          ["5...Be6", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Be6 Nxe4 {The bishop doesn't guard e4 enough. Start the trade.} dxe4 Qxe4 {You come out a pawn ahead.} Bd5 Qf4 {Steps out of the attack and guards e5.} Nc6 b3 {Lets the bishop go to b2, where it guards e5.}"],
+          ["5...Be6", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Be6 Nxe4 {The bishop doesn't guard e4 enough. Start the trade.} dxe4 Qxe4 {You come out a pawn ahead.} Bd5 Qf4 {Steps out of the attack and guards e5.} Nc6 b3 {Lets the bishop go to b2, where it guards e5.} Nb4 Kd1 {Guards c2. A knight check there would win your a1 rook.}"],
           ["5...Bc5", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Bc5 Nxe4 {Nothing holds e4, so trade.} dxe4 Qxe4 {Wins a clean pawn.} Be6 Nf3 {Develops and guards e5.} Bd5 Qg4 {Dodges the bishop and hits g7.}"],
         ] },
       ] },
       { name: "Copycat Variation", studies: [
         { name: "Queen Defends (4...Qf6)", about: "Black copies you, so Qg4 hits g7. Here the queen guards it and looks at f2. Answer with Nd5. Your king steps to d1, and it's Black's queen that gets in trouble.", lines: [
-          ["6...g6 Traps the Queen", "e4 e5 Nc3 Nc6 Bc4 {Aims at f7 and keeps f4 for later.} Bc5 Qg4 {Punishes the copycat. The bishop left, so g7 is hanging.} Qf6 Nd5 {Hits the queen and the fork square on c7.} Qxf2+ Kd1 {Just step aside. g7 and c7 are both still hanging.} g6 Nh3 {Chases the queen. d4 is its only safe square.} Qd4 d3 {Closes the door. c3 is coming to trap the queen.} h5 Qf3 {Dodges the pawn and eyes f7. c3 is still coming to trap the queen.} d6 Nxc7+ {Forks king and rook, and the queen still has nowhere to go.}"],
-          ["6...Kf8 Traps the Queen", "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 Kf8 Nh3 {Same trap: chase the queen to d4.} Qd4 d3 {Cuts off the way back. c3 is next.} d6 Qg3 {Leaves the c8 bishop's line. The c3 threat is still there.}"],
-          ["6...Nf6", "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 Nf6 Qxg7 {Hits both the rook and the f6 knight.} Nxd5 exd5 {Take back and hit the other knight.} Bf8 Qxh8 {Wins the rook.}"],
+          ["6...g6 Traps the Queen", "e4 e5 Nc3 Nc6 Bc4 {Aims at f7 and keeps f4 for later.} Bc5 Qg4 {Punishes the copycat. The bishop left, so g7 is hanging.} Qf6 Nd5 {Hits the queen and the fork square on c7.} Qxf2+ Kd1 {Just step aside. g7 and c7 are both still hanging.} g6 Nh3 {Chases the queen. d4 is its only safe square.} Qd4 d3 {Closes the door. c3 is coming to trap the queen.} h5 Qf3 {Dodges the pawn and eyes f7. c3 is still coming to trap the queen.} d6 Nxc7+ {Forks king and rook, and the queen still has nowhere to go.} Kd8 c3 {The door is shut. The queen has no way out.} Kxc7 cxd4 {Takes the queen.}"],
+          ["6...Kf8 Traps the Queen", "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 Kf8 Nh3 {Same trap: chase the queen to d4.} Qd4 d3 {Cuts off the way back. c3 is next.} d6 Qg3 {Leaves the c8 bishop's line. The c3 threat is still there.} Bxh3 Rf1 {Points your rook at f7 and the king. c3 is still coming.} Be6 c3 {Shuts the door on the queen.} Qxc4 dxc4 {Takes the queen. You gave two pieces for it.}"],
+          ["6...Nf6", "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 Nf6 Qxg7 {Hits both the rook and the f6 knight.} Nxd5 exd5 {Take back and hit the other knight.} Bf8 Qxh8 {Wins the rook.} Qxg2 dxc6 {Takes the knight. Let Black have the h1 rook.} Qxh1 Qxe5+ {Takes a pawn with check. You are a piece up.}"],
           ["6...Bb6", "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 Bb6 Qxg7 {Black guarded c7 but not g7. The rook is next.} Qxg2 Qxh8 {Take the rook. If ...Qxh1, then Qxg8+ comes with check.}"],
           ["6...d6 and the Bg4+ Check", "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qxf2+ Kd1 d6 Qxg7 {Take it and attack the rook.} Bg4+ Qxg4 {The queen covers the whole g-file. Don't block, just take the bishop.} Qxg2 Qxg2 {Your queen guards g2 too, so you win their queen.}"],
           ["5...Qg6", "e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5 Qg6 Qxg6 {Trade first. It pulls the pawn away and leaves c7 weak.} hxg6 Nxc7+ {Forks king and rook.} Kd8 Nxa8 {Wins the rook.}"],
@@ -2405,7 +2408,7 @@ const OPENINGS = [
           ["6...O-O", "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 f4 d6 Nf3 O-O f5 {Shuts in the c8 bishop and gains space for an attack. Bg5 is next.} Na5 Bb3 {Keeps the bishop on its good diagonal.} Nxb3 axb3 {Opens the a-file for your rook.}"],
           ["6...Be6", "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 f4 d6 Nf3 Be6 Bb5 {Avoids the trade and pins the knight.} a6 Bxc6+ {Doubles Black's pawns.} bxc6 f5 {Hits the bishop and gains space.}"],
           ["6...Ng4, 7...Nf2 Fork Backfires", "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 f4 d6 Nf3 Ng4 Ng5 {Don't panic about f2. You hit f7 first.} Nf2 Qh5 {Ignore the fork. Mate on f7 is the threat.} g6 Bxf7+ {Saves the queen with check and drags the king out.} Kd7 Be6+ {Keep the king moving. The bishop cuts off its escape.} Ke8 Qh6 {Safe square for the queen. Qg7 comes next.}"],
-          ["6...Ng4, 7...O-O", "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 f4 d6 Nf3 Ng4 Ng5 O-O f5 {Cuts off the c8 bishop, so the g4 knight has no guard.} Nf2 Qh5 {Threatens mate on h7. The rook doesn't matter.} h6 Nxf7 {Breaks in. The bishop is ready to give check.} Rxf7 Qxf7+ {Takes the rook with check. The queen is right next to the king.} Kh8 f6 {Threatens mate on g7. Black can't cover everything.}"],
+          ["6...Ng4, 7...O-O", "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 f4 d6 Nf3 Ng4 Ng5 O-O f5 {Cuts off the c8 bishop, so the g4 knight has no guard.} Nf2 Qh5 {Threatens mate on h7. The rook doesn't matter.} h6 Nxf7 {Breaks in. The bishop is ready to give check.} Rxf7 Qxf7+ {Takes the rook with check. The queen is right next to the king.} Kh8 f6 {Threatens mate on g7. Black can't cover everything.} gxf6 Bxh6 {Takes a pawn and threatens mate on g7 again.} Nxd3+ Kf1 {Step out of check. Mate on g7 is still coming.} Qf8 Qxf8+ {Takes the queen with check.} Kh7 Qg7# {Checkmate. Your bishop guards the queen.}"],
           ["6...Ng4, 7...Bf2+", "e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Bc5 f4 d6 Nf3 Ng4 Ng5 Bf2+ Kf1 {Step aside. The bishop on f2 is now stuck.} O-O h3 {Kicks the knight that guards the bishop.} exf4 hxg4 {Takes the knight.} Qxg5 Kxf2 {The bishop lost its guard. You are a piece up.}"],
         ] },
       ] },
@@ -2453,7 +2456,7 @@ const OPENINGS = [
           ["6. Be2, 8. Nc3 Loses a Pawn", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 Be2 e6 {Guards d5 and goes after c5.} O-O Bxc5 {Pawn back with an active bishop.} Nc3 Bxf3 {Removes the guard of e5.} Bxf3 Nxe5 {Wins a pawn and hits the f3 bishop.}"],
           ["6. Be2, 7. Be3", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 Be2 e6 Be3 Bxf3 {Removes the guard of e5 first.} Bxf3 Nxe5 {Wins the pawn back and hits the bishop.} Be2 Nc6 {Step back. Next you win or trade the c5 pawn.} c3 Nge7 {Heads for f5 to hit the e3 bishop.}"],
           ["6. Be2, 7. h3", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 Be2 e6 h3 Bxf3 {Trade. With the f3 knight gone, e5 is weak.} Bxf3 Bxc5 {Pawn back first.} O-O Nge7 {Develops and keeps e5 in sight.} c4 Nxe5 {White forgot e5. Take it and hit the bishop.}"],
-          ["6. c3, 7. Be3", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 c3 e6 {Guards d5 and attacks c5.} Be3 Nge7 {The knight wants f5 to hit the e3 bishop.} Nbd2 Nf5 {Hits the bishop that protects c5.} Bb5 Nxe3 {Take it. White's pawns get worse.} fxe3 Bxf3 {Removes a guard of e5.}"],
+          ["6. c3, 7. Be3", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 c3 e6 {Guards d5 and attacks c5.} Be3 Nge7 {The knight wants f5 to hit the e3 bishop.} Nbd2 Nf5 {Hits the bishop that protects c5.} Bb5 Nxe3 {Take it. White's pawns get worse.} fxe3 Bxf3 {Removes a guard of e5.} Nxf3 Bxc5 {Takes the pawn back. The bishop that guarded it is gone.}"],
           ["6. c3, 7. b4", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 c3 e6 b4 a6 {Stops b5 from kicking your c6 knight.} Be2 Bxf3 {Removes the knight that guards e5.} Bxf3 Nxe5 {Wins the pawn back and hits the bishop.}"],
           ["6. h3", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 h3 Bxf3 {Take the guard of e5.} Qxf3 e6 {Solid, and you open the path to c5.} Bf4 Bxc5 {Pawn back with an active bishop.} Nd2 Nge7 {Develops and prepares to castle or play ...Ng6.} Nb3 Bb6 {Keeps the bishop on its good diagonal.}"],
           ["6. Bf4", "e4 c6 d4 d5 e5 c5 dxc5 Nc6 Nf3 Bg4 Bf4 e6 {Opens the way to win c5 back.} Bb5 Bxc5 {Pawn back, and you are comfortable.} O-O Ne7 {Backs up c6, so the pin does nothing. ...Ng6 comes next.} Nbd2 O-O {King safe. Now ...Ng6 will chase the f4 bishop.}"],
@@ -2470,7 +2473,7 @@ const OPENINGS = [
       { name: "Exchange (3. exd5)", studies: [
         { name: "Early Sidelines", about: "White trades on d5 and plays quiet moves. Put your knights on c6 and f6, get your light bishop out to g4 or f5, and only then play ...e6.", lines: [
           ["4. Nf3 and Nc3, 6. Bb5", "e4 c6 d4 d5 exd5 cxd5 {Takes back toward the center, and the c-file opens for your rook.} Nf3 Nf6 {Natural development that covers e4 and g4.} Nc3 Nc6 {Develops and hits d4.} Bb5 Bg4 {Pins the f3 knight, a guard of d4.} h3 Bxf3 {Trade. You get simple development.} Qxf3 e6 {Guards d5 and opens the f8 bishop.} Bg5 Be7 {Breaks the pin and prepares to castle.}"],
-          ["4. Nf3 and Nc3, 6. Bf4", "e4 c6 d4 d5 exd5 cxd5 Nf3 Nf6 Nc3 Nc6 Bf4 Bg4 {Pins the knight and gets the bishop out before ...e6.} Be2 e6 {Solid center. The bishop is already outside.} O-O Bd6 {Offers to trade White's best bishop.} Ne5 Bxe2 {Trade first, then deal with the e5 knight.}"],
+          ["4. Nf3 and Nc3, 6. Bf4", "e4 c6 d4 d5 exd5 cxd5 Nf3 Nf6 Nc3 Nc6 Bf4 Bg4 {Pins the knight and gets the bishop out before ...e6.} Be2 e6 {Solid center. The bishop is already outside.} O-O Bd6 {Offers to trade White's best bishop.} Ne5 Bxe2 {Trade first, then deal with the e5 knight.} Qxe2 Nxd4 {The white queen stopped guarding d4. Take the pawn and hit her.}"],
           ["4. Nf3, 5. Bb5+", "e4 c6 d4 d5 exd5 cxd5 Nf3 Nf6 Bb5+ Bd7 {Blocks and offers a trade of light bishops.} Bxd7+ Nbxd7 {Takes back while developing a new piece.} O-O e6 {Guards d5 and opens the f8 bishop.} Bg5 Bd6 {Active square. It aims at h2.}"],
           ["4. Nc3 and 5. Bf4", "e4 c6 d4 d5 exd5 cxd5 Nc3 Nf6 {Develops and guards d5.} Bf4 a6 {Important. It stops Nb5 with a fork on c7.} Nf3 Bg4 {Pins the knight and gets the bishop out.} Be2 e6 {Solid. Everything is guarded.} O-O Nc6 {Develops and hits d4.}"],
           ["4. Bd3, 5. Nf3 and 6. O-O Loses a Pawn", "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 {Hits d4 at once.} Nf3 Bg4 {Pins the knight. White's d4 pawn is short of guards.} O-O Bxf3 {Pulls the queen away from d4.} Qxf3 Nxd4 {Wins the pawn and hits the queen.} Qd1 Nc6 {Back to safety, a pawn up.}"],
@@ -2595,7 +2598,7 @@ const OPENINGS = [
           ["2. b3", "e4 c6 b3 d5 {Take the center.} Bb2 dxe4 {Free pawn. Take it.} Nc3 Nf6 {Guards e4.} Qe2 Bf5 {Guards e4 again.} O-O-O e6 {Holds everything together. You are a pawn up.}"],
           ["2. Bc4", "e4 c6 Bc4 d5 {Hits the center and the bishop at the same time.} exd5 cxd5 {Takes back and hits the bishop again.} Bb3 Nf6 {Develops and guards d5.} d4 Nc6 {Hits d4.} Nf3 Bg4 {Pins the guard of d4.} h3 Bxf3 {Pulls the queen off d4.} Qxf3 Nxd4 {Wins the pawn and hits the queen and the bishop.}"],
           ["2. f4", "e4 c6 f4 d5 {Hit e4 at once.} e5 Bf5 {White's own f4 pawn blocks the kingside. Your bishop gets a great diagonal.} Nf3 e6 {Solid, with the bishop outside.} d4 c5 {Hit the base of the chain.} c3 Nc6 {More pressure on d4.}"],
-          ["2. Qh5", "e4 c6 Qh5 Nf6 {Hit the queen and develop. There is no real threat.} Qf3 e5 {The queen moved twice, so take the center.} Bc4 d5 {Gains a move on the bishop.} exd5 cxd5 {Your center is huge and the bishop has to move again.}"],
+          ["2. Qh5", "e4 c6 Qh5 Nf6 {Hit the queen and develop. There is no real threat.} Qf3 e5 {The queen moved twice, so take the center.} Bc4 d5 {Gains a move on the bishop.} exd5 cxd5 {Your center is huge and the bishop has to move again.} Bb3 Nc6 {Develops. ...Nd4 comes next, to hit the queen and the b3 bishop.} d3 Nd4 {Hits both. White loses more time.}"],
           ["2. Nf3 and 3. e5", "e4 c6 Nf3 d5 e5 c5 {Same plan as in the Advance: hit d4 before it settles.} c3 Nc6 {Develops and hits e5.} d4 cxd4 cxd4 Bg4 Be3 e6 {Guards d5. Now it is the good French again.} Be2 Nge7 {Heads for f5.} O-O Nf5 {Hits d4 and the e3 bishop.}"],
         ] },
       ] },
@@ -2610,24 +2613,24 @@ const OPENINGS = [
     chapters: [
       { name: "The a3 Sicilian Accepted (2...Nc6 3. b4 cxb4)", studies: [
         { name: "Bad Responses After 6...d5", about: "You give up a pawn with 3. b4 and get the whole center for it. When Black hits back with 6...d5 7. exd5 Qxd5, the queen comes out too early. Your weapon is 8. Na3, and then Nb5 with Nc7+ ideas. Here are the replies that lose fast.", lines: [
-          ["8...e5, 9...Bd6, 10...Qe4", "e4 {Takes the center and opens lines for your bishop and queen.} c5 a3 {A quiet move with a big idea: b4 next, to pull Black's c-pawn away from the center.} Nc6 b4 {The a3 Gambit. You offer a side pawn to win the center.} cxb4 axb4 {Takes back and opens the a-file for your rook.} Nxb4 c3 {Kicks the knight and gets ready for d4.} Nc6 d4 {Two center pawns side by side. That is what you paid a pawn for.} d5 exd5 {Trade, so the black queen has to come out early.} Qxd5 Na3 {The key move. Nb5 and Bc4 are both coming, and the queen has no peace.} e5 Nb5 {Threatens Nc7+, a fork of king, queen and rook.} Bd6 Bc4 {Hits the queen. You still threaten to take on d6.} Qe4+ Ne2 {Blocks the check. The queen is loose and d6 is still hanging.}"],
+          ["8...e5, 9...Bd6, 10...Qe4", "e4 {Takes the center and opens lines for your bishop and queen.} c5 a3 {A quiet move with a big idea: b4 next, to pull Black's c-pawn away from the center.} Nc6 b4 {The a3 Gambit. You offer a side pawn to win the center.} cxb4 axb4 {Takes back and opens the a-file for your rook.} Nxb4 c3 {Kicks the knight and gets ready for d4.} Nc6 d4 {Two center pawns side by side. That is what you paid a pawn for.} d5 exd5 {Trade, so the black queen has to come out early.} Qxd5 Na3 {The key move. Nb5 and Bc4 are both coming, and the queen has no peace.} e5 Nb5 {Threatens Nc7+, a fork of king, queen and rook.} Bd6 Bc4 {Hits the queen. You still threaten to take on d6.} Qe4+ Ne2 {Blocks the check. The queen is loose and d6 is still hanging.} Qg6 Nxd6+ {Takes the bishop with check.} Qxd6 O-O {King safe. d5 comes next and chases the c6 knight.}"],
           ["8...e5, 9...Qd8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e5 Nb5 Qd8 d5 {Hits the c6 knight. Black's pieces keep running.} Nf6 dxc6 {Takes the knight. Black only gets a pawn for it.} bxc6 Qxd8+ {Trade queens. You are a piece up for two pawns.} Kxd8 Na3 {Steps away from the c6 pawn. Your extra piece is safe.}"],
-          ["8...e5, 9...Bd6, 10...Qxg2", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e5 Nb5 Bd6 Bc4 Qxg2 Nxd6+ {Takes the bishop with check. Let Black have the rook.} Kd7 Ba3 {Guards the d6 knight. The h1 rook doesn't matter.} Qxh1 Qg4+ {The king has nowhere quiet to go. Keep checking.} Kc7 Nb5+ {Check again. The king stays in the open.}"],
+          ["8...e5, 9...Bd6, 10...Qxg2", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e5 Nb5 Bd6 Bc4 Qxg2 Nxd6+ {Takes the bishop with check. Let Black have the rook.} Kd7 Ba3 {Guards the d6 knight. The h1 rook doesn't matter.} Qxh1 Qg4+ {The king has nowhere quiet to go. Keep checking.} Kc7 Nb5+ {Check again. If ...Kb6, Bc5 is mate.} Kd8 Qxg7 {Hits the h8 rook and guards your g1 knight.}"],
           ["8...e5, 9...Qd7", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e5 Nb5 Qd7 d5 {Hits the pinned-down c6 knight right away.} a6 dxc6 {Takes the knight. If ...axb5, Rxa8 wins a rook.} bxc6 Qxd7+ {Trade queens first.} Kxd7 Na3 {Now save the knight. You are a piece up for two pawns.}"],
-          ["8...Nf6, 9...Qd8, 10...Ne5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Nf6 Nb5 {Same jump, same threat: Nc7+.} Qd8 d5 {Hits the knight. If ...Nxd5, then Qxd5! Qxd5 and Nc7+ wins the queen back.} Ne5 Bf4 {Hits the e5 knight and backs up Nc7+.}"],
-          ["8...Nf6, 9...Qd7", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Nf6 Nb5 Qd7 d5 {Hits the knight. Black's pieces keep running.} Nd8 Nf3 {Develops and gets ready for Ne5, which hits the queen again.}"],
-          ["8...Nf6, 9...Qd8, 10...Nb8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Nf6 Nb5 Qd8 d5 Nb8 Bf4 {Backs up Nc7+. Black has no good way to stop it.} Na6 Rxa6 {Removes a guard of c7. If ...bxa6, Nc7+ is strong.} Nxd5 Nd6+ {Pulls the e-pawn away with check, so your queen can take on d5.} exd6 Qxd5 {Takes the knight. Black's king is stuck in the middle.}"],
-          ["8...g6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 g6 Nb5 {Threatens Nc7+.} Qd8 Nf3 {Develops and backs up d4 before you push it.} a6 Bf4 {Leave the knight there. If ...axb5, Rxa8 wins a rook. Nc7+ is the threat.}"],
-          ["8...Qe4, 9...Qxg2", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Qe4+ Be2 {Block with the bishop. If the queen takes g2, you gain time.} Qxg2 Bf3 {Hits the queen. She has to run again.} Qg6 Nb5 {Threatens Nc7+ while the queen is offside.}"],
-          ["8...Qe4, 9...Bf5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Qe4+ Be2 Bf5 Nf3 {Develops and gets ready to castle. The queen on e4 is a target.} e6 Nb5 {Threatens Nc7+. The queen can't guard c7 from e4.}"],
+          ["8...Nf6, 9...Qd8, 10...Ne5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Nf6 Nb5 {Same jump, same threat: Nc7+.} Qd8 d5 {Hits the knight. If ...Nxd5, then Qxd5! Qxd5 and Nc7+ wins the queen back.} Ne5 Bf4 {Hits the e5 knight and backs up Nc7+.} Ng6 Nc7+ {Check, and your bishop guards the knight. Black has to give up the queen or a rook.} Qxc7 Bxc7 {Takes the queen for a knight.}"],
+          ["8...Nf6, 9...Qd7", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Nf6 Nb5 Qd7 d5 {Hits the knight. Black's pieces keep running.} Nd8 Nf3 {Develops and gets ready for Ne5, which hits the queen again.} a6 Ne5 {Hits the queen. Your b5 knight can wait.} axb5 Rxa8 {Takes the rook, and the queen is still hit.}"],
+          ["8...Nf6, 9...Qd8, 10...Nb8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Nf6 Nb5 Qd8 d5 Nb8 Bf4 {Backs up Nc7+. Black has no good way to stop it.} Na6 Rxa6 {Removes a guard of c7. If ...bxa6, Nc7+ is strong.} Nxd5 Nd6+ {Pulls the e-pawn away with check, so your queen can take on d5.} exd6 Qxd5 {Takes the knight. Black's king is stuck in the middle.} bxa6 Qxa8 {The b-pawn opened the diagonal. Take the rook.}"],
+          ["8...g6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 g6 Nb5 {Threatens Nc7+.} Qd8 Nf3 {Develops and backs up d4 before you push it.} a6 Bf4 {Leave the knight there. If ...axb5, Rxa8 wins a rook. Nc7+ is the threat.} Bg7 Nc7+ {The fork. It hits the king and the a8 rook.} Kf8 Nxa8 {Takes the rook.}"],
+          ["8...Qe4, 9...Qxg2", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Qe4+ Be2 {Block with the bishop. If the queen takes g2, you gain time.} Qxg2 Bf3 {Hits the queen. She has to run again.} Qg6 Nb5 {Threatens Nc7+ while the queen is offside.} Rb8 Bf4 {Hits the b8 rook.} Qf5 Bxb8 {Takes the rook. Your b5 knight falls, but the rook is worth more.}"],
+          ["8...Qe4, 9...Bf5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Qe4+ Be2 Bf5 Nf3 {Develops and gets ready to castle. The queen on e4 is a target.} e6 Nb5 {Threatens Nc7+. The queen can't guard c7 from e4.} Rc8 Nxa7 {Takes a pawn and hits the c8 rook.} Nxa7 Rxa7 {Takes back. Your rook is strong on the seventh rank.}"],
         ] },
         { name: "6...d5, the Solid Lines", about: "Same position after 8. Na3, but now Black sees Nb5 coming. You still get quick play against the queen and the a7 pawn. Expect to win the pawn back or keep a strong attack.", lines: [
           ["8...a6, 9...Rb8, 10...b5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 a6 Nc4 {Black stopped Nb5, so go here. Nb6 is the threat: queen and rook.} Rb8 Be2 {Simple development. Bf3 can hit the queen later.} b5 Ne3 {Steps back with a hit on the queen.}"],
           ["8...a6, 9...Qd8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 a6 Nc4 Qd8 d5 {Gain space and hit the knight.} Nb8 Qd4 {A strong central square. The knight went home, so nothing can chase her.}"],
           ["8...a6, 9...Rb8, 10...Nf6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 a6 Nc4 Rb8 Be2 Nf6 Bf4 {Hits the b8 rook.} e5 Nxe5 {Take the pawn. Your bishop backs you up.} Nxe5 dxe5 {Takes back and hits the f6 knight. Trading queens is fine.} Qxd1+ Rxd1 {Takes back. The f6 knight has to move and your rooks have open files.}"],
-          ["8...a6, 9...Nf6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 a6 Nc4 Nf6 Nb6 {Forks the queen and the a8 rook.} Qe4+ Be2 {Block the check. The a8 rook still hangs.}"],
-          ["8...e6, 9...Qd8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e6 Nb5 {Threatens Nc7+.} Qd8 d5 {Opens the center while Black's king is still there.} exd5 Bf4 {Threatens Nc7+. Development beats pawns here.}"],
-          ["8...e6, 9...Bd6, 10...e5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e6 Nb5 Bd6 Qg4 {Hits g7. Black's king side has no guards.} e5 Qxg7 {Takes the pawn and hits the h8 rook.}"],
+          ["8...a6, 9...Nf6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 a6 Nc4 Nf6 Nb6 {Forks the queen and the a8 rook.} Qe4+ Be2 {Block the check. The a8 rook still hangs.} Qxg2 Bf3 {Saves the h1 rook and hits the queen.} Qg6 Nxa8 {Now take the rook in the corner.}"],
+          ["8...e6, 9...Qd8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e6 Nb5 {Threatens Nc7+.} Qd8 d5 {Opens the center while Black's king is still there.} exd5 Bf4 {Threatens Nc7+. Development beats pawns here.} Bc5 Nc7+ {The fork. It hits the king and the a8 rook.} Kf8 Nxa8 {Takes the rook.}"],
+          ["8...e6, 9...Bd6, 10...e5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e6 Nb5 Bd6 Qg4 {Hits g7. Black's king side has no guards.} e5 Qxg7 {Takes the pawn and hits the h8 rook.} Be6 Qxh8 {Takes the rook.}"],
           ["8...e6, 9...Bd6, 10...Nce7", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 e6 Nb5 Bd6 Qg4 Nce7 Qxg7 {Takes the pawn and hits the h8 rook.} Ng6 h4 {h5 is next, to push the g6 knight away.}"],
           ["8...Bf5, 9...Nf6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Bf5 Nf3 {Develop first. Nb5 comes next move.} Nf6 Nb5 {Threatens Nc7+.} Rc8 Nxa7 {Take the pawn back. It hits the c8 rook and the c6 knight.}"],
           ["8...Bf5, 9...e6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d5 exd5 Qxd5 Na3 Bf5 Nf3 e6 Nb5 {Threatens Nc7+.} Rc8 Nxa7 {Wins your pawn back and hits the c8 rook.} Nxa7 Rxa7 {Takes back. Now your rook hits b7.}"],
@@ -2642,20 +2645,20 @@ const OPENINGS = [
           ["7...Nf6, 8...d6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e6 Bd3 Nf6 Nf3 {Develops and gets ready for e5.} d6 O-O {King safe before you open anything.} Be7 Re1 {Backs up e4, so e5 is ready.}"],
           ["7...Nf6, 8...Be7", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e6 Bd3 Nf6 Nf3 Be7 h3 {Keeps black pieces out of g4.} d6 O-O {King safe with a big center.}"],
           ["7...Nf6, 8...h6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e6 Bd3 Nf6 Nf3 h6 O-O {King safe.} d6 Nbd2 {Develops. c4 is a good next square.}"],
-          ["7...d6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e6 Bd3 d6 Nf3 {Develops and backs up d4.} e5 Bc4 {Aims at f7 right away.} Nf6 Ng5 {Hits f7 a second time.}"],
+          ["7...d6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e6 Bd3 d6 Nf3 {Develops and backs up d4.} e5 Bc4 {Aims at f7 right away.} Nf6 Ng5 {Hits f7 a second time.} d5 exd5 {Takes and keeps the lines open.} Nxd5 Qb3 {Backs up your bishop against d5 and f7, and hits b7.}"],
           ["7...b6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e6 Bd3 b6 Nf3 {Develops and holds d4 and e5.} Nf6 O-O {King safe.} Bb7 e5 {Kicks the f6 knight.}"],
           ["7...g6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e6 Bd3 g6 Nf3 {Develops and holds the center.} Bg7 Nbd2 {The knight goes to c4 and then looks at d6.} Nge7 Ba3 {Takes the open diagonal and looks at d6.}"],
         ] },
         { name: "6...d6 and 6...e5", about: "Two pawn moves that let you gain space with d5. The c6 knight has to move again, and Black falls behind in development.", lines: [
           ["7...Ne5, 8...Nd7, 9...a6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 {Kicks the knight and gains space.} Ne5 f4 {Kicks it again. Black is only moving one piece.} Nd7 Nf3 {Develops. You own the center.} a6 Be2 {Develops and gets ready to castle.}"],
           ["7...Nb8, 8...Nf6, 9...Bd7", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 Nb8 Nf3 {Develops. Black's knight went all the way home.} Nf6 Bb5+ {A check that makes Black's pieces trip over each other.} Bd7 Bd3 {Drop back. The d7 bishop now blocks Black's own knight.}"],
-          ["6...d6, 7...Ne5, 8...Ng6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 Ne5 f4 Ng6 Nf3 {Develops and gets ready for e5.} Nf6 e5 {Kicks the other knight too.}"],
+          ["6...d6, 7...Ne5, 8...Ng6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 Ne5 f4 Ng6 Nf3 {Develops and gets ready for e5.} Nf6 e5 {Kicks the other knight too.} dxe5 fxe5 {Takes back and still hits the knight.} Qxd5 exf6 {Takes the knight. You are a piece up for two pawns.}"],
           ["7...Ne5, 8...Nd7, 9...g6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 Ne5 f4 Nd7 Nf3 g6 Qd4 {Hits the h8 rook down the long diagonal.} f6 Bb5 {Pins the d7 knight and develops.}"],
           ["6...d6, 7...Nb8, 8...a6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 Nb8 Nf3 a6 Bb5+ {If ...axb5, Rxa8 wins a rook. The check is free.} Nd7 e5 {Open lines fast while Black can't develop.} dxe5 O-O {King safe. Your b5 bishop still can't be taken because of the a8 rook.}"],
           ["7...Ne5, 8...Nd7, 9...e5", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 Ne5 f4 Nd7 Nf3 e5 dxe6 {Take en passant and open the center.} fxe6 Bb5 {Pins the d7 knight.}"],
           ["7...Nb8, 8...Nf6, 9...Nbd7", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 d6 d5 Nb8 Nf3 Nf6 Bb5+ Nbd7 O-O {King safe. The rook heads for e1.} g6 e5 {Break open the center.} dxe5 Nxe5 {Takes back and hits the pinned d7 knight.}"],
           ["6...e5, 7...Na5, 8...Bd6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e5 d5 {Kicks the knight. ...e5 just handed you space.} Na5 Nf3 {Hits e5. The a5 knight stands badly.} Bd6 Bd3 {Develops and guards e4.} b6 Na3 {Heads for b5 to hit the d6 bishop.}"],
-          ["6...e5, 7...Nb8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e5 d5 Nb8 d6 {A pawn on d6 jams Black's whole position.} Qb6 Ba3 {Guards the d6 pawn.} Nf6 Nf3 {Develops and hits e5.}"],
+          ["6...e5, 7...Nb8", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e5 d5 Nb8 d6 {A pawn on d6 jams Black's whole position.} Qb6 Ba3 {Guards the d6 pawn.} Nf6 Nf3 {Develops and hits e5.} Nxe4 Qe2 {Hits the loose knight and lines up with the king.} Bxd6 Qxe4 {Takes the knight.}"],
           ["6...e5, 7...Na5, 8...Nf6", "e4 c5 a3 Nc6 b4 cxb4 axb4 Nxb4 c3 Nc6 d4 e5 d5 Na5 Nf3 Nf6 d6 {Jams Black in and leaves the e5 pawn weak.} b5 Nxe5 {Take the pawn. Your d6 pawn still strangles Black.}"],
         ] },
       ] },
@@ -2780,17 +2783,17 @@ const OPENINGS = [
     chapters: [
       { name: "Scandinavian (1...d5)", studies: [
         { name: "2...Qxd5 and 3...Bg4", about: "The queen takes on d5 and you play 3. Nf3 instead of the usual 3. Nc3. The plan is Be2, d4, castle, and c4 to kick the queen. If Black grabs material, your lead in development does the work.", lines: [
-          ["3...Bg4, 4...Nc6, 6...Qh5", "e4 {Takes the center and opens lines for your bishop and queen.} d5 exd5 {Trade. If the queen takes back, she comes out too early.} Qxd5 Nf3 {Develop first and keep Nc3 for later, when it hits the queen.} Bg4 Be2 {Breaks the pin.} Nc6 d4 {Takes the center.} O-O-O c4 {Kicks the queen and builds a big center.} Qh5 O-O {King safe. Let Black attack a well guarded center.} e5 h3 {Ask the bishop what it wants.} Nf6 Nbd2 {Develops and backs up the f3 knight.} Bxh3 Nxe5 {Your e2 bishop now hits the queen, and you took a pawn.}"],
+          ["3...Bg4, 4...Nc6, 6...Qh5", "e4 {Takes the center and opens lines for your bishop and queen.} d5 exd5 {Trade. If the queen takes back, she comes out too early.} Qxd5 Nf3 {Develop first and keep Nc3 for later, when it hits the queen.} Bg4 Be2 {Breaks the pin.} Nc6 d4 {Takes the center.} O-O-O c4 {Kicks the queen and builds a big center.} Qh5 O-O {King safe. Let Black attack a well guarded center.} e5 h3 {Ask the bishop what it wants.} Nf6 Nbd2 {Develops and backs up the f3 knight.} Bxh3 Nxe5 {Your e2 bishop now hits the queen, and you took a pawn. If ...Qg5, Bf3 guards g2.} Qf5 gxh3 {Takes the bishop. You are a piece up.} Nxd4 Bg4 {Pins the queen to the king on c8.}"],
           ["3...Bg4, 4...Nf6, 5...e6", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nf6 O-O {King safe.} e6 h3 {Ask the bishop to trade or step back.} Bh5 d4 {Takes the center.} c6 c4 {Kicks the queen.} Qa5 Nc3 {Develops and controls d5.} Nbd7 Bd2 {If the c3 knight jumps, your bishop hits the queen.}"],
           ["3...Bg4, 4...e6", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 e6 O-O {King safe.} Bd6 h3 {Ask the bishop to trade or step back.} Bxf3 Bxf3 {Takes back with a hit on the queen.} Qe5 g3 {Stops the queen from landing on h2.} Nc6 c3 {Gets d4 ready.} Qf5 Bg2 {Step away from the queen and stay on the long diagonal.}"],
           ["3...Bg4, 4...c6", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 c6 O-O {King safe.} Nf6 d4 {Takes the center.} e6 c4 {Kicks the queen.} Qd8 Nc3 {Develops and backs up d5.} Nbd7 Re1 {Puts the rook on the e-file, across from the king.} Bd6 d5 {Open the center while Black's king is still there.}"],
           ["3...Bg4, 4...Nf6, 5...Nc6", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nf6 O-O Nc6 h3 {Ask the bishop to trade or step back.} Bh5 d4 {Takes the center.} e6 Re1 {Puts the rook on the e-file.} Be7 c3 {Holds d4.} h6 Nbd2 {Finishes development. The knight can go to c4 or e4.}"],
           ["3...Bg4, 4...Bxf3", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Bxf3 Bxf3 {Takes back with a hit on the queen.} Qe5+ Be2 {Blocks the check.} Nc6 O-O {King safe. The rook goes to e1, across from the queen.} Nd4 Bc4 {Keep the bishop and aim at f7.} Qf5 d3 {Backs up the bishop and opens the other one.} Nc6 Re1 {Takes the e-file.}"],
-          ["3...Bg4, 4...Nc6, 6...Qf5", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 d4 O-O-O c4 Qf5 Nbd2 {Develops and backs up the f3 knight.} Nb4 O-O {Let the knight come. It loses a lot of time to win the rook.} Nc2 h3 {Hit the bishop first.} Bxf3 Nxf3 {Takes back.} Nxa1 Bd3 {Hits the queen. The a1 knight can't get out, so you take it soon.}"],
+          ["3...Bg4, 4...Nc6, 6...Qf5", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 d4 O-O-O c4 Qf5 Nbd2 {Develops and backs up the f3 knight.} Nb4 O-O {Let the knight come. It loses a lot of time to win the rook.} Nc2 h3 {Hit the bishop first.} Bxf3 Nxf3 {Takes back.} Nxa1 Bd3 {Hits the queen. The a1 knight can't get out, so you take it soon.} Qd7 Be3 {Develops and guards d4. The a1 knight isn't going anywhere.} Kb8 Qxa1 {Collects the knight. It cost you a rook, but your pieces are far more active.}"],
           ["3...Bg4, 4...Nc6, 6...Qa5", "e4 d5 exd5 Qxd5 Nf3 Bg4 Be2 Nc6 d4 O-O-O c4 Qa5+ Bd2 {Blocks the check and hits the queen.} Qf5 d5 {Kicks the knight.} Ne5 Nxe5 {Trade. Your bishop now faces the one on g4.} Qxe5 Bc3 {Hits the queen.} Bxe2 Qxe2 {Takes back.} Qxe2+ Kxe2 {Takes back. Your king is fine here, and the c3 bishop hits g7.}"],
           ["3...Nc6", "e4 d5 exd5 Qxd5 Nf3 Nc6 Nc3 {Now Nc3 comes with a hit on the queen.} Qa5 d4 {Takes the center.} Bg4 Bb5 {Pins the c6 knight.} O-O-O Bxc6 {Breaks the pawns in front of the king.} bxc6 Qe2 {Gets your queen out and leaves room for the king and rooks.} Bxf3 Qxf3 {Takes back and hits c6.}"],
-          ["3...Bf5", "e4 d5 exd5 Qxd5 Nf3 Bf5 Nc3 {Hits the queen.} Qd8 d4 {Takes the center.} e6 Ne5 {A strong square. Qf3 and g4 come next.} Bb4 Qh5 {Hits f7.} g6 Qe2 {...g6 made dark holes. Step back and use them.} Qxd4 Bd2 {Let the pawn go. Nb5 is the threat, with two attacks at once.} f6 Qb5+ {Check that also hits the b4 bishop.} Nd7 O-O-O {King safe, and your rook lines up with the black queen.}"],
-          ["3...e5", "e4 d5 exd5 Qxd5 Nf3 e5 Nc3 {Hits the queen.} Qa5 Bc4 {Aims at f7.} Nc6 O-O {King safe.} Bf5 d3 {Opens your other bishop and guards c4.} Bb4 Ne4 {Heads for g5 and f7.} O-O-O Nfg5 {Hits f7 a second time.} Nh6 c3 {Hits the b4 bishop.}"],
+          ["3...Bf5", "e4 d5 exd5 Qxd5 Nf3 Bf5 Nc3 {Hits the queen.} Qd8 d4 {Takes the center.} e6 Ne5 {A strong square. Qf3 and g4 come next.} Bb4 Qh5 {Hits f7.} g6 Qe2 {...g6 made dark holes. Step back and use them.} Qxd4 Bd2 {Let the pawn go. Nb5 is the threat, with two attacks at once.} f6 Qb5+ {Check that also hits the b4 bishop.} Nd7 O-O-O {King safe, and your rook lines up with the black queen.} fxe5 Be3 {Let the knight go. Your rook and bishop both hit the queen.} Bxc3 Bxd4 {Takes the queen.} Bxd4 c3 {Kicks the bishop. When it moves, your rook hits d7.}"],
+          ["3...e5", "e4 d5 exd5 Qxd5 Nf3 e5 Nc3 {Hits the queen.} Qa5 Bc4 {Aims at f7.} Nc6 O-O {King safe.} Bf5 d3 {Opens your other bishop and guards c4.} Bb4 Ne4 {Heads for g5 and f7.} O-O-O Nfg5 {Hits f7 a second time.} Nh6 c3 {Hits the b4 bishop.} Be7 b4 {Hits the queen and gains space.} Qb6 Be3 {Hits the queen again. She is running out of squares.}"],
           ["3...Qa5", "e4 d5 exd5 Qxd5 Nf3 Qa5 c3 {The queen watches c3, so use a pawn and get d4 ready.} c5 Na3 {Heads for c4 to hit the queen.} Nf6 d4 {Opens the center.} cxd4 Nxd4 {Takes back with a strong knight.} Nc6 Nxc6 {Leaves Black with a weak c-pawn.} bxc6 Nc4 {Hits the queen.} Qc7 g3 {The bishop goes to g2 and looks at c6.}"],
         ] },
         { name: "2...Qxd5 and 3...Nf6", about: "Black develops the knight first. You build with d4 and c4, chase the queen, and often push d5 to chase the c6 knight as well.", lines: [
@@ -2841,7 +2844,7 @@ const OPENINGS = [
           ["3...c5, 5...Nc6, 6...Be6", "e4 e6 Nf3 d5 Nc3 c5 exd5 {Trade and leave Black with a lone d-pawn.} exd5 Bb5+ {A check that develops.} Nc6 O-O {King safe. The rook goes to e1.} Be6 Re1 {Hits the e6 bishop.} Be7 Na4 {Hits c5.} Nf6 d4 {Opens the center and hits c5 again.}"],
           ["3...c5, 5...Bd7", "e4 e6 Nf3 d5 Nc3 c5 exd5 exd5 Bb5+ Bd7 Qe2+ {Check. Black has to block.} Be7 Nxd5 {Takes the pawn while the e7 bishop is pinned.} Bc6 Qc4 {Guards the d5 knight.} Bd6 O-O {King safe. You are a pawn up.}"],
           ["3...c5, 5...Nc6, 6...Be7", "e4 e6 Nf3 d5 Nc3 c5 exd5 exd5 Bb5+ Nc6 O-O Be7 d4 {Opens the center and hits c5.} Nf6 Ne5 {Hits the c6 knight again.} Bd7 Nxd7 {Trade and keep your b5 bishop.} Qxd7 dxc5 {Wins a pawn for now, and d5 is weak.}"],
-          ["3...c5, 5...Nc6, 6...Nf6", "e4 e6 Nf3 d5 Nc3 c5 exd5 exd5 Bb5+ Nc6 O-O Nf6 d4 {Opens the center and hits c5.} Be6 Bg5 {Pins the f6 knight.} c4 Bxc4 {Give the bishop to open the center.} dxc4 d5 {This is why. The pawn hits both the bishop and the knight.} Bxd5 Bxf6 {Takes and hits the black queen.} Bxf3 Re1+ {Your queen is hit, but check comes first.}"],
+          ["3...c5, 5...Nc6, 6...Nf6", "e4 e6 Nf3 d5 Nc3 c5 exd5 exd5 Bb5+ Nc6 O-O Nf6 d4 {Opens the center and hits c5.} Be6 Bg5 {Pins the f6 knight.} c4 Bxc4 {Give the bishop to open the center.} dxc4 d5 {This is why. The pawn hits both the bishop and the knight.} Bxd5 Bxf6 {Takes and hits the black queen.} Bxf3 Re1+ {Your queen is hit, but check comes first.} Be7 Qxf3 {Takes a bishop back.} gxf6 Rad1 {The last rook joins with a hit on the queen.} Qb6 Nd5 {Hits the queen and the e7 bishop. You are a piece down, but everything you have attacks the king.}"],
         ] },
       ] },
       { name: "Caro-Kann Part 1 (3. e5 Bf5)", studies: [
@@ -2856,7 +2859,7 @@ const OPENINGS = [
           ["6...Bb4, 7...c5, 8...Qxd5", "e4 c6 d4 d5 e5 Bf5 h4 h5 c4 e6 Nc3 Bb4 Qb3 c5 cxd5 Qxd5 Qxb4 {A trick. If ...cxb4, your c3 knight is no longer pinned and takes the queen.} cxb4 Nxd5 {Takes the queen. The trade is even.} exd5 Be3 {Develops and holds d4. Black's b4 pawn is weak.}"],
         ] },
         { name: "4...h6, 4...Qb6 and 4...e6", about: "Here Black leaves the bishop open to g4. Kick it around, and know the pawn sacrifice e6 that wrecks the g6 square.", lines: [
-          ["4...h6, 5...Bh7, 7...Bxd3", "e4 c6 d4 d5 e5 Bf5 h4 h6 g4 {Kicks the bishop.} Bh7 e6 {A pawn sacrifice. If ...fxe6, the g6 square falls apart.} fxe6 Bd3 {Trades the bishop that guards g6.} Bxd3 Qxd3 {Takes back and threatens Qg6+.} Nf6 Qg6+ {The king has to walk.} Kd7 Nf3 {Threatens Ne5+.}"],
+          ["4...h6, 5...Bh7, 7...Bxd3", "e4 c6 d4 d5 e5 Bf5 h4 h6 g4 {Kicks the bishop.} Bh7 e6 {A pawn sacrifice. If ...fxe6, the g6 square falls apart.} fxe6 Bd3 {Trades the bishop that guards g6.} Bxd3 Qxd3 {Takes back and threatens Qg6+.} Nf6 Qg6+ {The king has to walk.} Kd7 Nf3 {Threatens Ne5+.} Qe8 Ne5+ {Check. The knight heads for f7.} Kc8 Nf7 {Hits the h8 rook and shuts Black in.}"],
           ["4...h6, 5...Bh7, 7...Nf6", "e4 c6 d4 d5 e5 Bf5 h4 h6 g4 Bh7 e6 fxe6 Bd3 Nf6 Bxh7 {Trades the bishop that guards g6.} Nxh7 Qd3 {Hits the h7 knight and looks at g6.}"],
           ["4...h6, 5...Be4", "e4 c6 d4 d5 e5 Bf5 h4 h6 g4 Be4 f3 {Kicks the bishop.} Bh7 e6 {Same pawn sacrifice. g6 gets weak.} fxe6 Bd3 {Trades the bishop that guards g6.} Bxd3 Qxd3 {Takes back and looks at g6.}"],
           ["4...h6, 5...Bd7", "e4 c6 d4 d5 e5 Bf5 h4 h6 g4 Bd7 Nc3 {Develops and controls d5.} c5 dxc5 {Take, and make Black spend time to win it back.} e6 Be3 {Holds the c5 pawn.} a6 f4 {Backs up e5.}"],
@@ -2982,7 +2985,7 @@ const OPENINGS = [
         { name: "7. fxe5", about: "White grabs the whole center with f4. Castle, then hit it at once with 6...e5. If White takes with the f-pawn, use the c5 and d6 squares.", lines: [
           ["8. d5, 9. Be2, 10. Bg5", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O {Don't panic. Castle first, then hit the big center.} Nf3 e5 {Hit the center at once, even as a pawn sacrifice.} fxe5 dxe5 {Takes back.} d5 Na6 {Heads for c5 to hit e4.} Be2 Nc5 {Hits e4.} Bg5 h6 {Ask the bishop to choose.} Bxf6 Qxf6 {Takes back. You own the dark squares.}"],
           ["8. d5, 9. Bd3", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 fxe5 dxe5 d5 Na6 Bd3 Ne8 {Heads for d6 to block the pawn.} O-O Nd6 {The best blocker. It also hits c4 and e4.}"],
-          ["8. Nxe5", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 fxe5 dxe5 Nxe5 c5 {Hits d4. White's center falls apart.} Be3 Nc6 {Trade off the strong knight.} Nxc6 bxc6 {Takes back. Your pieces get open lines.} dxc5 Rb8 {Hits b2.} Qxd8 Rxd8 {Takes back. Your active pieces are worth the pawn.}"],
+          ["8. Nxe5", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 fxe5 dxe5 Nxe5 c5 {Hits d4. White's center falls apart.} Be3 Nc6 {Trade off the strong knight.} Nxc6 bxc6 {Takes back. Your pieces get open lines.} dxc5 Rb8 {Hits b2.} Qxd8 Rxd8 {Takes back. Your active pieces are worth the pawn.} Be2 Rxb2 {Takes a pawn back. The rook is strong on White's second rank.}"],
           ["8. d5, 9. Qc2", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 fxe5 dxe5 d5 Na6 Qc2 c6 {Hits the d5 pawn.} Be2 cxd5 {Trade and open lines.} cxd5 Qb6 {Stops White from castling short.}"],
           ["8. d5, 9. Be2, 10. Nd2", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 fxe5 dxe5 d5 Na6 Be2 Nc5 Nd2 a5 {Keeps the c5 knight safe from b4.} Qc2 Ng4 {Heads for e3.}"],
         ] },
@@ -2990,7 +2993,7 @@ const OPENINGS = [
           ["7. dxe5, 8. Nxe5", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 dxe5 dxe5 {Takes back.} Nxe5 Nbd7 {Trade off the strong knight.} Nxd7 Nxd7 {Takes back and gets ready to hit e5.} e5 g5 {Hits f4, the pawn that holds e5.}"],
           ["7. dxe5, 8. Qxd8", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 dxe5 dxe5 Qxd8 Rxd8 {Takes back with the rook on the open file.} Nxe5 Nfd7 {Trade off the strong knight.} Nxd7 Bxc3+ {Take here first and break White's pawns.} bxc3 Nxd7 {Now take the knight. White has weak pawns everywhere.}"],
           ["7. dxe5, 8. fxe5", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 dxe5 dxe5 fxe5 Qxd1+ {Trade queens. White's king gets stuck in the center.} Kxd1 Ng4 {Hits e5 and looks at f2.} Ke1 Nxe5 {Wins the pawn back.}"],
-          ["7. d5, 8. Bxf4", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 d5 exf4 {Take. White's center has holes now.} Bxf4 Qe8 {Lines up on the e-file and hits e4.} Nd2 Nxe4 {Take the pawn. The king is behind it.} Ncxe4 f5 {The e4 knight is pinned, so you win it back.}"],
+          ["7. d5, 8. Bxf4", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 d5 exf4 {Take. White's center has holes now.} Bxf4 Qe8 {Lines up on the e-file and hits e4.} Nd2 Nxe4 {Take the pawn. The king is behind it.} Ncxe4 f5 {The e4 knight is pinned, so you win it back.} Be2 fxe4 {Wins the piece back. You are a pawn up.}"],
           ["7. d5, 8. Bd3", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 d5 exf4 Bd3 Nh5 {Holds the extra pawn on f4.} O-O Bg4 {Pins the f3 knight.} Ne2 Nd7 {Develops and looks at e5 and c5.} Nxf4 Nxf4 {Trade it.} Bxf4 Bxb2 {Takes a pawn and hits the a1 rook.}"],
           ["7. d5, 8. Be2", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4 O-O Nf3 e5 d5 exf4 Be2 Re8 {Hits e4.} O-O Nbd7 {Develops and looks at c5 and e5.} Bxf4 Nxe4 {Take the pawn.} Nxe4 Rxe4 {Takes back. You are a pawn up.}"],
         ] },
@@ -3013,7 +3016,7 @@ const OPENINGS = [
       { name: "Nc3 Without e4", studies: [
         { name: "All Lines", about: "White plays Nc3 but keeps the e-pawn back. You can often still get ...e5 in. If White is slow with e4, take the center with ...d5.", lines: [
           ["4. Nf3, 5. Bg5, 6. e3", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O {King safe first.} Bg5 d6 {Stops e5 and gets your own ...e5 ready.} e3 h6 {Ask the bishop to choose.} Bh4 g5 {Chase it.} Bg3 Nh5 {Goes after the g3 bishop.} Nxg5 Nxg3 {Take the bishop first.} hxg3 hxg5 {Now take the knight. You are a piece up for a pawn.}"],
-          ["4. Nf3, 5. Bg5, 6. Qd2", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O Bg5 d6 Qd2 Bg4 {Develops and hits the f3 knight.} h4 c5 {Hits d4.} d5 Nbd7 {Develops and looks at e5.} Nh2 Bf5 {Step back and control e4.}"],
+          ["4. Nf3, 5. Bg5, 6. Qd2", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O Bg5 d6 Qd2 Bg4 {Develops and hits the f3 knight.} h4 c5 {Hits d4.} d5 Nbd7 {Develops and looks at e5.} Nh2 Ne5 {Hits c4. If White takes your bishop, a knight takes back.} Nxg4 Nexg4 {Takes back and keeps both knights active.}"],
           ["4. Nf3, 5. Bf4, 7. Bg3", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O Bf4 d6 {Stops e5 and gets your own ...e5 ready.} e3 Nh5 {Goes after the f4 bishop.} Bg3 Nxg3 {Take the bishop. Your g7 bishop has no rival now.} hxg3 e5 {The main break. It hits d4.} Qd2 Qe7 {Backs up e5 and connects your pieces.}"],
           ["4. Nf3, 5. Bf4, 7. Bg5", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O Bf4 d6 e3 Nh5 Bg5 c5 {Hits d4 from the side.} Bh4 h6 {Takes g5 away from the bishop.} Bd3 f5 {Blocks the d3 bishop. ...g5 can trap the one on h4.} dxc5 Bxc3+ {Break White's pawns before you take back.} bxc3 dxc5 {Takes back. White's c-pawns are weak.}"],
           ["4. Nf3, 5. g3, 8. d5", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O g3 d6 {Stops e5 and gets your own ...e5 ready.} Bg2 Nc6 {Hits d4 and gets ...e5 ready.} O-O e5 {The main break. It hits d4.} d5 Ne7 {The knight goes to the king side, where you will attack.} e4 Ne8 {Clears the way for the f-pawn.}"],
@@ -3021,7 +3024,7 @@ const OPENINGS = [
           ["4. Nf3, 5. e3, 6. Be2", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O e3 d6 {Stops e5 and gets your own ...e5 ready.} Be2 Nbd7 {Develops and backs up ...e5.} O-O e5 {The main break. It hits d4.} dxe5 dxe5 {Takes back. The center is even.} e4 c6 {Covers d5 so no knight can land there.}"],
           ["4. Nf3, 5. e3, 6. Bd3", "d4 Nf6 c4 g6 Nc3 Bg7 Nf3 O-O e3 d6 Bd3 Nbd7 {Develops and backs up ...e5.} O-O e5 {The main break. It hits d4.} dxe5 Nxe5 {Takes back and hits the d3 bishop.} Nxe5 dxe5 {Takes back. You have a nice center.}"],
           ["2. c4, 4. Bg5", "d4 Nf6 c4 g6 Nc3 Bg7 Bg5 O-O {King safe first.} Qd2 d5 {White has not played e4, so take the center yourself.} Bh6 Bxh6 {Trade. White's queen goes far from the center.} Qxh6 c5 {Hits d4 while the queen is away.} Nf3 cxd4 {Take the pawn.} Nxd5 Be6 {Develops and hits d5.} Nxd4 Bxd5 {Trade the strong knight.} cxd5 Qxd5 {Takes back with a strong queen.}"],
-          ["2. c4, 4. Bf4", "d4 Nf6 c4 g6 Nc3 Bg7 Bf4 O-O {King safe first.} Qd2 d5 {White has not played e4, so take the center yourself.} Rd1 dxc4 {Take the pawn. White has to spend time to win it back.} e4 b5 {Holds the extra pawn.} e5 Nd5 {Hits the f4 bishop and the c3 knight.} Nxb5 Nxf4 {Trade the knight for the bishop.} Qxf4 c5 {Hits d4 and opens the center.} Bxc4 Nc6 {Develops and hits d4.}"],
+          ["2. c4, 4. Bf4", "d4 Nf6 c4 g6 Nc3 Bg7 Bf4 O-O {King safe first.} Qd2 d5 {White has not played e4, so take the center yourself.} Rd1 dxc4 {Take the pawn. White has to spend time to win it back.} e4 b5 {Holds the extra pawn.} e5 Nd5 {Hits the f4 bishop and the c3 knight.} Nxb5 Nxf4 {Trade the knight for the bishop.} Qxf4 c5 {Hits d4 and opens the center.} Bxc4 Nc6 {Develops and hits d4.} dxc5 Qa5+ {Check that also hits the b5 knight.} Qd2 Qxd2+ {Trade queens.} Rxd2 Nxe5 {Takes a pawn back and hits the c4 bishop.}"],
           ["2. Nc3", "d4 Nf6 Nc3 g6 {Same setup.} Bf4 d5 {White wants e4, so stop it with the d-pawn here.} e3 Bg7 {Takes the long diagonal.} h4 h5 {Stops White's h-pawn.} Nf3 O-O {King safe.} Ne5 c5 {Hits d4.} Qd2 Nc6 {Hits the e5 knight.} Bb5 Nxe5 {Trade the strong knight.} dxe5 Ng4 {Hits the e5 pawn.} Nxd5 Nxe5 {Wins the pawn back. Your knight stands great.}"],
         ] },
       ] },
@@ -3349,6 +3352,15 @@ function makeBoard(flip, onMove) {
   }
   el.insertAdjacentHTML('beforeend', '<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>');
   const layer = el.lastChild;
+  // The pieces White (true) and Black (false) have taken, and who has more. The frame shows them above and below the board.
+  const taken = { true: h('span', { className: 'taken' }), false: h('span', { className: 'taken' }) }, frame = h('div', { className: 'table' }, taken[flip], el, taken[!flip]);
+  const tally = ({ b }) => {
+    const count = p => b.filter(x => x === p).length, full = { p: 8, n: 2, b: 2, r: 2, q: 1 }, sum = w => [...'pnbrq'].reduce((n, t) => n + WORTH[t] * count(w ? t.toUpperCase() : t), 0);
+    for (const w of [true, false]) {
+      const lead = sum(w) - sum(!w);
+      taken[w].innerHTML = [...'pnbrq'].map(t => pieceSvg((w ? 'b' : 'w') + t).repeat(Math.max(0, full[t] - count(w ? t : t.toUpperCase())))).join('') + (lead > 0 ? `<b title="Ahead by ${lead}">+${lead}</b>` : '');
+    }
+  };
 
   // Arrows: the hint, plus any the user draws by dragging with the right mouse button.
   let hinted = [], drawn = new Set();
@@ -3425,6 +3437,7 @@ function makeBoard(flip, onMove) {
   });
   const draw = (state, { last = [], hint, arrows = hint ? [hint] : [], right, wrong, slide, active, mark, mood = '' } = {}) => {
     el.dataset.mood = mood;
+    if (onMove) tally(state);
     moves = active ? legalMoves(state) : [];
     drag = null;
     pick(-1);
@@ -3457,8 +3470,10 @@ function makeBoard(flip, onMove) {
     mark.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .65 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 1100, easing: 'ease-out' })
       .onfinish = () => mark.remove();
   };
-  return { el, draw, brand, shake, stamp, point: arrows => { hinted = arrows; paint(); } };
+  return { el, frame, taken, draw, brand, shake, stamp, point: arrows => { hinted = arrows; paint(); } };
 }
+
+const swap = (old, now) => old && (old.frame ?? old.el).replaceWith(now.frame ?? now.el);
 
 // ---------- Sounds ----------
 // Piece sounds are recordings from the `kits` block, or Rooky's own. Rooky's are made on the spot:
@@ -4151,7 +4166,7 @@ function playScreen(course, plan) {
     white = o.side === 'white';
     if (!turn) return;
     [gauge, board, sheet] = [makeGauge(!white), makeBoard(!white, attempt), makeSheet(white)];
-    old.forEach((part, i) => part?.el.replaceWith([gauge, board, sheet][i].el));
+    old.forEach((part, i) => swap(part, [gauge, board, sheet][i]));
   }
   sit(course ?? (rounds[0]?.line ?? lines[0]).course);
 
@@ -4313,7 +4328,7 @@ function playScreen(course, plan) {
 
   section = course ? 'openings' : 'practice';
   page('play', () => playScreen(course, plan), course ? courseId(course) : 'shuffle');
-  show(back, h('div', { className: 'game' }, gauge.el, board.el, side));
+  show(back, h('div', { className: 'game' }, gauge.el, board.frame, side));
   if (rounds.length) startRound(); else results();
 }
 
@@ -4343,7 +4358,7 @@ function explorerScreen(side = homeSide, trail = []) {
   const board = makeBoard(!white, (from, to, dragged) => go({ from, to }, !dragged)), gauge = makeGauge(!white), sheet = makeSheet(white), { el: coach, why, tell } = makeCoach(true);
   const stats = h('div', { className: 'stats' }), places = h('div', { className: 'places' });
   const state = () => steps.at(-1)?.state ?? START;
-  const travel = (from, to, all, slide) => { if (!from.length) return; do to.push(from.pop()); while (all && from.length); if (slide) knockFor(steps.at(-1)); draw(slide); };
+  const travel = (from, to, all, slide) => { if (!from.length) return; do to.push(from.pop()); while (all && from.length); if (slide) knockFor(steps.at(-1)); draw(slide, from === steps && !all && to.at(-1)); };
   const undo = button('btn', () => travel(steps, undone), 'Take back'), reset = button('btn', () => { steps.length = undone.length = 0; draw(); }, 'Start over');
 
   function go(move, slide) {
@@ -4364,11 +4379,11 @@ function explorerScreen(side = homeSide, trail = []) {
     return courses.map(x => place(x.o.name, `You play ${x.o.side === 'white' ? 'White' : 'Black'}, ${plural(all.filter(y => y.o === x.o).length, 'study')}`, () => openingScreen(x.o)));
   }
 
-  function draw(slide) {
+  function draw(slide, back) { // back: the move just taken back, which slides home
     const now = state(), found = map.get(spot(now)), next = found?.next ?? new Map(), last = steps.at(-1), data = gamesAt(now);
     const own = [...next.values()].find(n => n.own), replies = [...next.values()].filter(n => n.reply).length, [me, other] = now.white ? ['White', 'Black'] : ['Black', 'White'];
     here = [side, [...steps]];
-    board.draw(now, { last: last && [last.from, last.to], slide: slide && [last.from, last.to], active: true, arrows: [...next.values()].map(({ step }) => [step.from, step.to]) });
+    board.draw(now, { last: last && [last.from, last.to], slide: back ? [back.to, back.from] : slide && [last.from, last.to], active: true, arrows: [...next.values()].map(({ step }) => [step.from, step.to]) });
     gauge.show(now);
     sheet.draw(steps);
     undo.disabled = reset.disabled = !steps.length;
@@ -4390,7 +4405,7 @@ function explorerScreen(side = homeSide, trail = []) {
 
   section = 'explorer';
   page('explorer', () => explorerScreen(side, steps));
-  show(null, h('div', { className: 'game' }, gauge.el, board.el,
+  show(null, h('div', { className: 'game' }, gauge.el, board.frame,
     h('div', { className: 'side' }, h('div', { className: 'title' }, heading('Explorer'), tool('flip', 'Flip the board', () => explorerScreen(white ? 'black' : 'white', steps)), tool('gear', 'Settings', openSettings)),
       coach, h('div', { className: 'row' }, undo, reset), stats, places, sheet.el)));
   leave = arrowKeys(() => travel(steps, undone), () => travel(undone, steps, false, true), () => travel(steps, undone, true), () => travel(undone, steps, true));
@@ -4685,7 +4700,7 @@ async function examScreen(game, ply, back = ['Games', gamesScreen, 'games']) {
   let gone = false, crew = [], done = 0, next = 0;
   section = back[0] === 'Games' ? 'review' : 'insights';
   page(game, () => examScreen(game, ply, back), section === 'review' ? 'games' : 'insights');
-  show(back, h('div', { className: 'game' }, makeGauge(!white).el, board.el, h('div', { className: 'side' }, heading('Reviewing the game'), h('span', { className: 'meter' }, fill), text)));
+  show(back, h('div', { className: 'game' }, makeGauge(!white).el, board.frame, h('div', { className: 'side' }, heading('Reviewing the game'), h('span', { className: 'meter' }, fill), text)));
   board.draw(states.at(-1));
   leave = () => { gone = true; crew.forEach(w => w.terminate()); };
   try {
@@ -4741,9 +4756,9 @@ function reviewScreen(game, report, white, back, jump) {
   const onward = () => ply === last && !line.length ? summary() : go(stops.find(i => i > ply) ?? last);
   const step = by => line.length || base !== ply ? go(ply) : go(Math.max(0, Math.min(last, ply + by)));
 
-  function draw({ slide, mark, arrows } = {}) {
+  function draw({ slide, back, mark, arrows } = {}) { // back: the move just taken back, which slides home
     const move = before();
-    board.draw(now(), { last: move && [move.from, move.to], slide: slide && move && [move.from, move.to], active: true, mark: mark && { sq: move.to, kind: mark.kind }, arrows });
+    board.draw(now(), { last: move && [move.from, move.to], slide: back ? [back.to, back.from] : slide && move && [move.from, move.to], active: true, mark: mark && { sq: move.to, kind: mark.kind }, arrows });
     if (scores.has(spot(now())) || mode === 'show') gauge.show(now());
     here = [white ? 'white' : 'black', [...steps.slice(0, base), ...line]];
     const off = !!mode || !!line.length, main = marks[ply - 1];
@@ -4765,11 +4780,11 @@ function reviewScreen(game, report, white, back, jump) {
 
   function go(i) {
     if (!side.contains(sheet)) open();
-    const from = ply;
+    const from = ply, back = i === ply - 1 && base === ply && !line.length && steps[i];
     quiet();
     ply = base = i;
-    draw({ slide: i > 0 && i !== from, mark: marks[i - 1] });
-    if (i && i !== from) knockFor(steps[i - 1]);
+    draw({ slide: i > 0 && i !== from, back, mark: marks[i - 1] });
+    if (back || (i && i !== from)) knockFor(back || steps[i - 1]);
     if (!i) return speak('turn', 'The start of the game', opening ? `Opening: ${opening}` : 'Step through the moves, or press Next for the first big moment.');
     tell(marks[i - 1], steps[i - 2], i === theory && opening ? ` ${opening}.` : '');
   }
@@ -4887,7 +4902,7 @@ function reviewScreen(game, report, white, back, jump) {
   }
 
   page(game, () => examScreen(game, ply || undefined, back), section === 'review' ? 'games' : 'insights');
-  show(back, h('div', { className: 'game review' }, h('h1', { tabIndex: -1, className: 'hide', textContent: `Game review: ${nameOf(tags, true)} against ${nameOf(tags, false)}` }), gauge.el, board.el, side));
+  show(back, h('div', { className: 'game review' }, h('h1', { tabIndex: -1, className: 'hide', textContent: `Game review: ${nameOf(tags, true)} against ${nameOf(tags, false)}` }), gauge.el, board.frame, side));
   const keysOff = arrowKeys(() => step(-1), () => step(1), () => go(0), () => go(last));
   leave = () => { turn++; keysOff(); worker?.terminate(); };
   if (jump) go(jump); else summary();
@@ -4935,7 +4950,7 @@ function analysisBoard([side = 'white', trail = [], from = START, count = 0] = [
     const old = [gauge, board];
     gauge = makeGauge(!white);
     board = makeBoard(!white, (from, to, dragged) => move(from, to, dragged));
-    old.forEach((part, i) => part?.el.replaceWith([gauge, board][i].el));
+    old.forEach((part, i) => swap(part, [gauge, board][i]));
   }
   function move(from, to, dragged, promo) {
     const known = cur.kids.find(k => k.step.from === from && k.step.to === to && (!promo || k.state.b[to].toUpperCase() === promo)), next = known ?? add(cur, makeStep(cur.state, { from, to, promo }));
@@ -4966,9 +4981,10 @@ function analysisBoard([side = 'white', trail = [], from = START, count = 0] = [
   }
 
   function go(node, slide) {
+    const back = cur?.parent === node && cur.step; // one move back: it slides home
     cur = node;
     const { step, state } = cur, over = !legalMoves(state).length;
-    board.draw(state, { last: step && [step.from, step.to], slide: slide && step && [step.from, step.to], active: true });
+    board.draw(state, { last: step && [step.from, step.to], slide: back ? [back.to, back.from] : slide && step && [step.from, step.to], active: true });
     moves();
     label();
     if (names) opening.textContent = path().map(n => names.get(idOf(n.state))).filter(Boolean).at(-1) ?? '';
@@ -5028,7 +5044,7 @@ function analysisBoard([side = 'white', trail = [], from = START, count = 0] = [
   seat();
   const keysOff = arrowKeys(() => go(cur.parent ?? cur), () => go(cur.kids[0] ?? cur, true), () => go(root), () => go(end(cur)), e => e.target === box);
   const dialog = h('dialog', { className: 'full', ariaLabel: 'Analysis board', onclose: () => { dialog.remove(); keysOff(); worker?.terminate(); worker = undefined; } },
-    h('div', { className: 'top' }, h('h2', { textContent: 'Analysis' }), button('btn primary', () => dialog.close(), 'Close')), h('div', { className: 'game review' }, gauge.el, board.el, panel));
+    h('div', { className: 'top' }, h('h2', { textContent: 'Analysis' }), button('btn primary', () => dialog.close(), 'Close')), h('div', { className: 'game review' }, gauge.el, board.frame, panel));
   document.body.append(dialog);
   overlay(dialog);
   go(plant(from, count, trail));
@@ -5118,10 +5134,10 @@ function botGame(level, lines, saved = {}) {
   const side = target.course.side, white = side === 'white', mine = lines.filter(l => l.course.side === side), steps = saved.steps ?? [];
   const now = () => steps.at(-1)?.state ?? START, myTurn = () => now().white === white;
   const board = makeBoard(!white, attempt), sheet = makeSheet(white), status = h('strong', { role: 'status' }), opening = h('p', { className: 'mute opened' });
-  const seat = (name, detail, face) => { const taken = h('span', { className: 'taken' }); return { taken, el: h('div', { className: 'seat' }, h('span', { className: 'avatar' }, face), h('span', { className: 'name' }, h('strong', { textContent: name }), h('span', { className: 'mute', textContent: detail }), taken)) }; };
-  const king = h('span', { innerHTML: pieceSvg(white ? 'wk' : 'bk') }), bot = seat('Rooky Bot', `(${level})`, icon('bot')), you = seat('You', '', king);
+  const seat = (name, detail, face, taken) => h('div', { className: 'seat' }, h('span', { className: 'avatar' }, face), h('span', { className: 'name' }, h('strong', { textContent: name }), h('span', { className: 'mute', textContent: detail }), taken));
+  const king = h('span', { innerHTML: pieceSvg(white ? 'wk' : 'bk') }), bot = seat('Rooky Bot', `(${level})`, icon('bot'), board.taken[!white]), you = seat('You', '', king, board.taken[white]);
   const resign = button('btn', () => finish(!white, 'by resignation'), 'Resign'), undo = button('btn', takeBack, 'Take back');
-  const table = h('div', { className: 'table' }, bot.el, board.el, you.el), panel = h('div', { className: 'side' });
+  const table = h('div', { className: 'table' }, bot, board.el, you), panel = h('div', { className: 'side' });
 
   // The lines that go through this position: the moves they play here.
   const covered = () => { const id = spot(now()); return mine.flatMap(l => l.steps.filter(s => spot(s.before) === id).map(step => ({ l, step }))); };
@@ -5136,20 +5152,14 @@ function botGame(level, lines, saved = {}) {
     status.textContent = over ? '' : myTurn() ? (inCheck(state, white) ? 'You are in check' : 'Your move') : 'Rooky Bot is thinking...';
     undo.disabled = !steps.some(s => s.before.white === white);
     if (book) opening.textContent = steps.map(s => book.get(idOf(s.state))).filter(Boolean).at(-1) ?? '';
-    // Captured pieces, and who has more.
-    const count = p => state.b.filter(x => x === p).length, full = { p: 8, n: 2, b: 2, r: 2, q: 1 }, sum = w => [...'pnbrq'].reduce((n, t) => n + WORTH[t] * count(w ? t.toUpperCase() : t), 0);
-    for (const [who, w] of [[you, white], [bot, !white]]) {
-      const lead = sum(w) - sum(!w);
-      who.taken.innerHTML = [...'pnbrq'].map(t => pieceSvg((w ? 'b' : 'w') + t).repeat(Math.max(0, full[t] - count(w ? t : t.toUpperCase())))).join('') + (lead > 0 ? `<b>+${lead}</b>` : '');
-    }
   }
   function look(count) {
-    const forward = count === seen + 1, step = steps[count - 1];
+    const forward = count === seen + 1, step = steps[count - 1], back = count === seen - 1 && steps[count];
     if (count < 0 || count > steps.length || count === seen || board.el.querySelector('.promotion')) return;
     if (forward) knockFor(step);
     if (count === steps.length) return draw(forward);
     seen = count;
-    board.draw(step?.state ?? START, { last: step && [step.from, step.to], slide: forward && [step.from, step.to] });
+    board.draw(step?.state ?? START, { last: step && [step.from, step.to], slide: back ? [back.to, back.from] : forward && [step.from, step.to] });
     status.textContent = 'Looking back. Press the down arrow to return.';
   }
   function push(step, slide) {
@@ -5482,7 +5492,7 @@ async function puzzleScreen(want, back = ['Puzzles', puzzleHome, 'puzzles']) {
   const cell = (value, label, ...more) => h('div', {}, h('span', {}, value, ...more), h('span', { className: 'mute', textContent: label }));
   const side = h('div', { className: 'side' }, h('div', { className: 'title' }, h('div', {}, heading('Puzzles'), h('span', { className: 'mute', textContent: `${want.themes.length ? want.themes.map(themeName).join(', ') : 'All themes'}, ${want.level.toLowerCase()}` })), tool('gear', 'Settings', openSettings)),
     coach, h('div', { className: 'row even' }, hint, solve, look), next, about, h('div', { className: 'panel figures' }, cell(rating, 'Rating', change), cell(streak, 'Streak'), cell(solved, 'Solved')), marks);
-  const sit = () => { const old = board; board = makeBoard(!white, attempt); old?.el.replaceWith(board.el); };
+  const sit = () => { const old = board; board = makeBoard(!white, attempt); swap(old, board); };
   const last = () => steps.length ? [steps.at(-1).from, steps.at(-1).to] : [];
   const draw = extra => { here = [white ? 'white' : 'black', [...steps], first, first.white ? 0 : 1]; board.draw(state, { last: last(), ...extra }); };
   const wanted = () => follow(state, [moves[at]])[0];
@@ -5585,7 +5595,7 @@ async function puzzleScreen(want, back = ['Puzzles', puzzleHome, 'puzzles']) {
   sit();
   section = 'practice';
   page('puzzle', () => puzzleScreen(want, back), 'puzzles');
-  show(back, h('div', { className: 'game solo' }, board.el, side));
+  show(back, h('div', { className: 'game solo' }, board.frame, side));
   leave = () => { gone = true; };
   figures();
   load();
