@@ -639,13 +639,12 @@ button.axis:hover { background: var(--raised); }
 .plot path { fill: none; vector-effect: non-scaling-stroke; }
 .plot .grid { stroke: color-mix(in srgb, var(--ink) 14%, transparent); }
 .plot .line { stroke: var(--pen); stroke-width: 2.5; stroke-linejoin: round; }
-.plot .faint { stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1; }
 .tick-label { position: absolute; right: calc(100% + .6rem); transform: translateY(-50%); color: var(--mute); font-size: .85rem; }
+.x-label { position: absolute; top: calc(100% + .4rem); transform: translateX(-50%); color: var(--mute); font-size: .85rem; }
+.plot:has(.x-label) { margin-bottom: 3.4rem; }
+.plot:has(.x-label)::after { content: "Move number"; position: absolute; top: calc(100% + 1.8rem); left: 50%; transform: translateX(-50%); color: var(--mute); font-size: .85rem; }
 .plot .at { position: absolute; width: .8rem; height: .8rem; margin: -.4rem 0 0 -.4rem; border-radius: 50%; background: var(--pen); box-shadow: 0 0 0 3px var(--panel); pointer-events: none; }
-.plot .tip, .heat .tip { bottom: auto; transform: translate(-50%, calc(-100% - .9rem)); pointer-events: none; }
-.heat .tip { transform: translate(-50%, calc(-100% - .3rem)); }
-.heat { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; width: min(100%, 25rem); margin: 0 auto; }
-.heat i { aspect-ratio: 1; border-radius: 4px; background: color-mix(in srgb, var(--pen) var(--heat), var(--sunk)); }
+.plot .tip { bottom: auto; transform: translate(-50%, calc(-100% - .9rem)); pointer-events: none; }
 .facts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: 1rem; }
 .fact { display: grid; align-content: start; gap: .15rem; padding: 1rem 1.2rem; border: 0; border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); text-align: left; }
 .fact b { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
@@ -5859,15 +5858,15 @@ function radar(items, open) {
   });
   return el;
 }
-// points: [{ y, text }]. trail: also draw the average of the last few points.
-function lineChart(points, { low, high, trail = 0 } = {}) {
-  const ys = points.map(p => p.y), pad = (Math.max(...ys) - Math.min(...ys)) * .12 || 5, lo = low ?? Math.min(...ys) - pad, hi = high ?? Math.max(...ys) + pad, X = i => points.length < 2 ? 50 : i / (points.length - 1) * 100, Y = v => 100 - (v - lo) / (hi - lo) * 100;
-  const path = list => list.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(2)} ${Y(v).toFixed(2)}`).join(''), smooth = trail ? ys.map((_, i) => mean(ys.slice(Math.max(0, i - trail + 1), i + 1))) : ys;
+// points: [{ y, text, x }]. x: a name under the line.
+function lineChart(points) {
+  const ys = points.map(p => p.y), pad = (Math.max(...ys) - Math.min(...ys)) * .12 || 5, lo = Math.min(...ys) - pad, hi = Math.max(...ys) + pad, X = i => points.length < 2 ? 50 : i / (points.length - 1) * 100, Y = v => 100 - (v - lo) / (hi - lo) * 100;
+  const path = list => list.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(2)} ${Y(v).toFixed(2)}`).join('');
   const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500].find(s => (hi - lo) / s <= 4) ?? 1000, ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
   const plot = h('div', { className: 'plot' }), dot = h('i', { className: 'at', hidden: true });
-  plot.append(h('template', { innerHTML: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(v => `<path class="grid" d="M0 ${Y(v)}H100"/>`).join('')}${trail ? `<path class="faint" d="${path(ys)}"/>` : ''}<path class="line" d="${path(smooth)}"/></svg>` }).content.firstChild, ...ticks.map(v => { const t = h('span', { className: 'tick-label', textContent: v }); t.style.top = `${Y(v)}%`; return t; }), dot);
+  plot.append(h('template', { innerHTML: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ticks.map(v => `<path class="grid" d="M0 ${Y(v)}H100"/>`).join('')}<path class="line" d="${path(ys)}"/></svg>` }).content.firstChild, ...ticks.map(v => { const t = h('span', { className: 'tick-label', textContent: v }); t.style.top = `${Y(v)}%`; return t; }), ...points.flatMap((p, i) => { if (!p.x) return []; const t = h('span', { className: 'x-label', textContent: p.x }); t.style.left = `${X(i)}%`; return [t]; }), dot);
   plot.addEventListener('pointerleave', () => { dot.hidden = true; });
-  return hover(plot, x => { const i = Math.max(0, Math.min(points.length - 1, Math.round(x * (points.length - 1)))), v = trail ? smooth[i] : ys[i]; dot.hidden = false; dot.style.left = `${X(i)}%`; dot.style.top = `${Y(v)}%`; return { x: X(i) / 100, y: Y(v) / 100, text: points[i].text }; });
+  return hover(plot, x => { const i = Math.max(0, Math.min(points.length - 1, Math.round(x * (points.length - 1)))), v = ys[i]; dot.hidden = false; dot.style.left = `${X(i)}%`; dot.style.top = `${Y(v)}%`; return { x: X(i) / 100, y: Y(v) / 100, text: points[i].text }; });
 }
 // Won, drawn and lost as one bar.
 function wdl(won, drawn, lost) {
@@ -5990,6 +5989,8 @@ function overviewTab(data) {
   const accuracy = mean(studies.map(s => s.accuracy).filter(a => a !== null)), normal = NORMAL.accuracy[0] + NORMAL.accuracy[1] * data.rating, change = elos.length > 1 && oneSpeed ? elos[0] - elos.at(-1) : 0;
   const tile = (value, label, ...more) => h('div', { className: 'panel tile-box' }, h('b', { textContent: value }), h('strong', { textContent: label }), ...more);
   const skills = Object.keys(SKILLS).map(id => list.find(x => x.id === id)).filter(Boolean);
+  // Five moves per point, only while the game is open (in a decided game nearly every move is fine), as long as at least five games, and one in ten, get that far.
+  const stages = []; for (let n = 0; n < 60; n += 5) { const games = studies.map(s => s.marks.slice(n, n + 5).filter(m => m.had > .1 && m.had < .9)).filter(l => l.length); if (games.length < Math.max(5, studies.length * .1)) break; const y = mean(games.flat().map(m => m.accuracy)); stages.push({ y, x: `${n + 1}`, text: `Moves ${n + 1} to ${n + 5}: ${y.toFixed(1)}, ${games.length} games` }); }
   return [
     h('div', { className: 'tile-row' },
       tile(studies.length, 'Games', h('span', { className: 'mute', textContent: `${dayOf(studies.at(-1).game.tags)} to ${dayOf(studies[0].game.tags)}` })), tile(pct(scoreOf(studies)), 'Score', wdl(won, drawn, lost)),
@@ -5998,7 +5999,7 @@ function overviewTab(data) {
     ...studies.length < 20 ? [h('p', { className: 'mute', textContent: 'This is a small number of games, so take the picture below with a grain of salt. 50 or more works better.' })] : [],
     h('div', { className: 'trio' }, h('div', { className: 'insight' },
       card('Your Skills', '50 is average for your level (the dashed ring). Further out is better.', skills.length > 2 ? radar(skills, x => momentsScreen(x)) : h('p', { textContent: 'Analyze more games to fill this in.' })),
-      ...studies.length > 4 ? [card('Accuracy Over Time', 'The bright line is the average of 10 games.', lineChart([...studies].reverse().filter(s => s.accuracy !== null).map(s => ({ y: s.accuracy, text: `${s.accuracy.toFixed(1)}  ${outcome(s.game)} vs ${nameOf(s.game.tags, !s.me)}, ${dayOf(s.game.tags)}` })), { trail: 10 }))] : []),
+      ...stages.length > 2 ? [card('Accuracy During the Game', 'How accurate your moves are as a game goes on. Moves in games already won or lost are left out.', lineChart(stages))] : []),
       card('Work on These', 'Your biggest weaknesses, worst first.', ...weak.length ? weak.map(x => findingRow(x)) : [h('p', { textContent: 'Nothing stands out. Nice.' })]),
       card('You\u2019re Good at These', 'Your biggest strengths, best first.', ...strong.length ? strong.map(x => findingRow(x, true)) : [h('p', { textContent: 'Nothing stands out yet. Keep playing.' })])),
     h('p', { className: 'mute fine', textContent: '\u201cUsual at your level\u201d comes from 600 open Lichess games of 3 to 15 minutes, measured the same way.' }),
@@ -6067,10 +6068,6 @@ function moreTab({ studies, rating }) {
   const top = [...style].sort((a, b) => Math.abs(b.score - 50) - Math.abs(a.score - 50))[0];
   const moves = studies.flatMap(s => s.marks), pieces = [...'pnbrqk'].map(p => [p, moves.filter(m => !m.book && m.step.before.b[m.step.from].toLowerCase() === p)]).filter(x => x[1].length > 9).map(([p, list]) => ({ p, v: mean(list.map(m => m.accuracy)), n: list.length })).sort((a, b) => b.v - a.v);
   const ends = (points, title) => { const list = studies.filter(s => s.points === points), by = new Map(); for (const s of list) { const how = howEnded(s.game).replace(/^by /, '') || 'other'; by.set(how, (by.get(how) ?? 0) + 1); } return card(title, '', ...list.length ? [barRows([...by].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name: name[0].toUpperCase() + name.slice(1), share: n / list.length, text: `${n}` })))] : [h('p', { textContent: 'None in these games.' })]); };
-  // Where your pieces land, as a board that gets brighter.
-  const count = Array(64).fill(0); for (const s of studies) for (const m of s.marks) count[s.me ? m.step.to : 63 - m.step.to]++;
-  const most = Math.max(...count), heat = h('div', { className: 'heat', role: 'img', ariaLabel: 'How often your pieces land on each square' }, ...count.map((n, sq) => { const c = h('i', {}); c.dataset.n = `${squareName(sq)}: ${n} ${n === 1 ? 'move' : 'moves'}`; c.style.setProperty('--heat', `${Math.round(Math.sqrt(n / most) * 100)}%`); return c; }));
-  hover(heat, (x, y, target) => target.dataset.n && { x, y: Math.floor(y * 8) / 8, text: target.dataset.n });
   let run = 0, best = 0, bad = 0, worst = 0; for (const s of [...studies].reverse()) { run = s.points === 1 ? run + 1 : 0; bad = s.points === 0 ? bad + 1 : 0; best = Math.max(best, run); worst = Math.max(worst, bad); }
   const wins = studies.filter(s => s.points === 1), short = (list, test) => list.reduce((a, s) => !a || test(s, a) ? s : a, undefined), fact = (value, label, s) => h(s ? 'button' : 'div', { className: 'fact', ...s ? { onclick: () => examScreen(s.game, undefined, ['Insights', insightsScreen, 'insights']) } : {} }, h('b', { textContent: value }), h('span', { textContent: label }), ...s ? [h('small', { className: 'mute', textContent: `vs ${nameOf(s.game.tags, !s.me)}` })] : []);
   const quick = short(wins, (s, a) => s.game.steps.length < a.game.steps.length), giant = short(wins.filter(s => s.foe), (s, a) => s.foe > a.foe), clean = short(studies.filter(s => s.marks.length > 14), (s, a) => s.accuracy > a.accuracy), long = short(studies, (s, a) => s.game.steps.length > a.game.steps.length), back = short(wins, (s, a) => Math.min(...s.curve) < Math.min(...a.curve));
@@ -6082,7 +6079,6 @@ function moreTab({ studies, rating }) {
       ...style.length > 2 ? [card('Your Playing Style', top && Math.abs(top.score - 50) > 6 ? `50 is average for your level (the dashed ring). What stands out: ${STYLE_WORDS[top.id][top.score > 50 ? 0 : 1]}.` : '50 is average for your level (the dashed ring). You are very balanced.', radar(style))] : [],
       ...rated.length > 2 ? [card(`${speed} Rating`, `${rated.at(-1).elo} to ${rated[0].elo} over ${rated.length} games.`, lineChart([...rated].reverse().map(s => ({ y: s.elo, text: `${s.elo}  ${dayOf(s.game.tags)}` }))))] : [],
       card('Accuracy by Piece', 'Which pieces you handle best.', barRows(pieces.map(({ p, v, n }) => ({ name: h('span', { className: 'with-piece', innerHTML: pieceSvg('w' + p) + NAMES[p][0].toUpperCase() + NAMES[p].slice(1) }), sub: `${n} moves`, share: v / 100, text: v.toFixed(1) })))),
-      card('Where Your Pieces Land', 'Brighter squares get more of your moves. You are at the bottom.', heat),
       ends(1, 'How You Win'), ends(0, 'How You Lose'),
       card('Castling', 'Your score by which side you castle.', wdlKey(), h('div', { className: 'openings' }, ...castled.map(([name, games]) => h('div', {}, h('div', { className: 'head-line' }, h('strong', { textContent: name }), h('span', {}, h('b', { textContent: pct(scoreOf(games)) }), h('span', { className: 'mute', textContent: `  ${games.length} ${games.length === 1 ? 'game' : 'games'}` }))), wdl(...tally(games))))))),
   ];
