@@ -4497,8 +4497,6 @@ async function findGame(name, id) {
   throw new Error(`\u201c${name}\u201d has no game with that link. Check the username and the link.`);
 }
 
-// Ratings on Chess.com run lower than on Lichess: by about 400 points for beginners, and by almost nothing at 2600.
-const fromLichess = elo => Math.min(elo, (elo - 534) / .7944);
 const nameOf = (tags, white) => tags[white ? 'White' : 'Black'] || (white ? 'White' : 'Black');
 const eloOf = (tags, white) => parseInt(tags[white ? 'WhiteElo' : 'BlackElo']) || 0;
 const isPlayer = (tags, white) => nameOf(tags, white) === 'You' || (!!player.name && nameOf(tags, white).toLowerCase() === player.name.toLowerCase());
@@ -4695,8 +4693,8 @@ function makeReport({ steps, tags }) {
   });
   const side = white => {
     const mine = marks.filter(m => m.white === white), accuracy = grade(mine), elo = eloOf(tags, white);
-    // The rating whose players average this accuracy, from 14,000 rated Lichess games. A short game says less, so it leans on the real rating.
-    const level = ((accuracy ?? 0) - 52.4) / .01285, shown = Math.max(100, Math.min(3200, /lichess/i.test(tags.Site ?? '') ? level : fromLichess(level))), rating = elo ? elo + (shown - elo) * mine.length / (mine.length + 20) : shown;
+    // The rating whose players average this accuracy: from 14,000 rated Lichess games, or from TYPICAL for Chess.com. A short game says less, so it leans on the real rating.
+    const level = /lichess/i.test(tags.Site ?? '') ? ((accuracy ?? 0) - 52.4) / .01285 : ratingFor(TYPICAL[speedOf(tags)] ?? TYPICAL.Blitz, accuracy ?? 0), shown = Math.max(100, Math.min(3200, level)), rating = elo ? elo + (shown - elo) * mine.length / (mine.length + 20) : shown;
     return { accuracy, rating: mine.length < 5 ? null : Math.round(rating / 50) * 50, phases: [0, 1, 2].map(p => grade(mine.filter(m => m.phase === p))), count: kind => mine.filter(m => m.kind === kind).length };
   };
   return { marks, curve, opening, sides: { true: side(true), false: side(false) } };
@@ -5793,6 +5791,13 @@ const NORMAL = {
   Lichess: {accuracy:[62.3,65.4,68.4,72.6,76.7,80.8,85.9],skills:{opening:[65.6,69.6,73.7,79,84.4,89.7,96.4],middlegame:[65.5,67.9,70.2,73.3,76.4,79.5,83.4],endgame:[79.7,80.5,81.3,82.4,83.5,84.6,86],punish:[0.396,0.434,0.471,0.521,0.572,0.622,0.684],safe:[0.746,0.776,0.806,0.845,0.885,0.925,0.974],convert:[0.631,0.657,0.682,0.717,0.751,0.786,0.829],defend:[0.361,0.337,0.313,0.28,0.248,0.216,0.176],press:[79.5,80.6,81.7,83.2,84.7,86.1,88]},motifs:{material:[0.419,0.386,0.354,0.31,0.267,0.223,0.169],trappedPiece:[0.566,0.534,0.501,0.458,0.414,0.37,0.316],hangingPiece:[0.33,0.297,0.264,0.221,0.177,0.133,0.0791],fork:[0.497,0.465,0.432,0.388,0.345,0.301,0.247],pin:[0.55,0.517,0.484,0.441,0.397,0.354,0.299],mateIn2:[0.496,0.463,0.43,0.387,0.343,0.3,0.245],mateIn1:[0.512,0.479,0.446,0.403,0.359,0.316,0.261],skewer:[0.506,0.473,0.441,0.397,0.353,0.31,0.255],discoveredAttack:[0.521,0.488,0.455,0.412,0.368,0.325,0.27],promotion:[0.373,0.34,0.307,0.264,0.22,0.177,0.122],mateIn3:[0.523,0.49,0.458,0.414,0.37,0.327,0.272],backRankMate:[0.474,0.441,0.409,0.365,0.322,0.278,0.224]},style:{attack:[0.326,0.32,0.315,0.307,0.299,0.292,0.282],sharp:[0.0693,0.0642,0.0592,0.0524,0.0457,0.0389,0.0305],trade:[0.46,0.439,0.419,0.391,0.364,0.337,0.302],castle:[0.263,0.311,0.36,0.426,0.491,0.556,0.638],pawns:[0.291,0.29,0.288,0.287,0.285,0.283,0.281],endgame:[0.472,0.51,0.547,0.597,0.647,0.697,0.76],long:[23.8,26.5,29.1,32.7,36.2,39.8,44.2],speed:[0.698,0.702,0.707,0.713,0.719,0.725,0.733]}},
 };
 const SPREAD = {skills:{opening:[11.8,3.43],middlegame:[15.5,3.05],endgame:[15.8,1.39],punish:[0.491,0.0572],safe:[0.364,0.023],convert:[0.414,0.0711],defend:[0.424,0.0273],press:[10.4,2.85]},motifs:{material:[0.444,0.0879],hangingPiece:[0.444,0.0879],discoveredAttack:[0.444,0.0879],mateIn3:[0.444,0.0879],backRankMate:[0.444,0.0879],mateIn2:[0.444,0.0879],mateIn1:[0.444,0.0879],trappedPiece:[0.444,0.0879],pin:[0.444,0.0879],fork:[0.444,0.0879],promotion:[0.444,0.0879],skewer:[0.444,0.0879]},style:{attack:[0.123,0.0358],sharp:[0.0225,0.00508],trade:[0.145,0.0384],castle:[0.452,0.18],pawns:[0.0885,0.0235],endgame:[0.465,0.0794],long:[15.3,2.96],speed:[0.224,0.144]}};
+// The accuracy of a typical Chess.com game at every rating in KNOTS, as Game Review measures it, and backwards: the rating where an accuracy is typical.
+const TYPICAL = {Bullet:[59.4,70.1,75.2,76.1,77,80.1,82.8],Blitz:[57.8,69.2,75.3,77.6,79.7,82.6,86.1],Rapid:[57.8,68.4,74.6,77.7,80.3,84.3,88.8],Daily:[58.1,70.5,78,81.9,85.2,89.2,92.8]};
+const ratingFor = (list, accuracy) => {
+  let i = 0;
+  while (i < KNOTS.length - 2 && accuracy > list[i + 1]) i++;
+  return KNOTS[i] + (accuracy - list[i]) * (KNOTS[i + 1] - KNOTS[i]) / (list[i + 1] - list[i]);
+};
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 // What is usual for these games: each one counts with its own speed and your rating in it.
 const usualIn = (studies, own) => (kind, id) => mean(studies.map(s => {
