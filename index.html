@@ -73,6 +73,7 @@ main { max-width: 76rem; margin: 0 auto; padding: 1.75rem clamp(1rem, 3vw, 2rem)
 .last { --tint: color-mix(in srgb, var(--highlight) 55%, transparent); }
 .picked { --tint: color-mix(in srgb, var(--highlight) 85%, transparent); }
 .marked { --tint: rgb(214 64 50 / .7); }
+.ahead:not(.picked) { --tint: rgb(38 104 222 / .72); }
 .right { --tint: rgb(34 158 88 / .78); }
 .wrong { --tint: rgb(206 40 30 / .8); }
 .dot { --dot: radial-gradient(circle, rgb(15 20 28 / .38) 17%, transparent 19%); cursor: pointer; }
@@ -3124,6 +3125,12 @@ function legalMoves(s) {
   return out;
 }
 
+// Moves that may become legal once the other side has moved: their pieces can leave, and they can take yours, so you can take back there.
+function premoves(s) {
+  const own = s.b.map(p => p !== '.' && isWhite(p) === s.white ? p : '.'), foe = s.white ? 'p' : 'P', alone = { ...s, b: own, ep: -1 };
+  return [...legalMoves(alone), ...own.flatMap((_, to) => rawMoves({ ...alone, b: own.map((p, sq) => sq === to ? foe : p) }).filter(m => m.to === to))];
+}
+
 // Turns notation like "Nbd7" into a move. Throws unless exactly one legal move fits.
 function parseMove(s, san) {
   const text = san.replace(/[+#!?]/g, '');
@@ -3370,6 +3377,18 @@ function makeBoard(flip, onMove) {
   const clearDrawn = () => { drawn.clear(); cells.forEach(c => c.classList.remove('marked')); paint(); };
 
   let moves = [], picked = -1, drag = null, ink = -1;
+  // Premoves wait here until it is your turn. While planning, the board shows them as if they were played.
+  let ahead = [], planning = false, scene, due;
+  const can = (from, to) => moves.some(m => m.from === from && m.to === to);
+  const redraw = () => draw(scene[0], { ...scene[1], slide: undefined, still: true });
+  const cancel = () => {
+    if (!ahead.length) return false;
+    ahead = [];
+    drag = null;
+    pick(-1);
+    redraw();
+    return true;
+  };
   const pick = sq => {
     picked = sq;
     cells.forEach((c, i) => {
@@ -3379,16 +3398,16 @@ function makeBoard(flip, onMove) {
   };
   const tryMove = (to, dragged) => {
     const from = picked;
-    if (!moves.some(m => m.from === from && m.to === to)) return false;
+    if (!can(from, to)) return false;
     pick(-1);
-    onMove(from, to, dragged);
+    if (planning) { ahead.push({ from, to }); redraw(); } else onMove(from, to, dragged);
     return true;
   };
   const tap = sq => { if (!tryMove(sq, false)) pick(sq !== picked && moves.some(m => m.from === sq) ? sq : -1); };
 
   if (onMove) {
     const under = e => { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('.sq'); return c && el.contains(c) ? +c.dataset.sq : -1; };
-    el.oncontextmenu = e => e.preventDefault();
+    el.oncontextmenu = e => { e.preventDefault(); cancel(); }; // also a long press and the menu key
     // With text selected somewhere, the browser would drag the whole square instead of the piece.
     el.ondragstart = e => e.preventDefault();
     // Mouse and touch go through pointer events. A click with detail 0 comes from the keyboard.
@@ -3397,11 +3416,11 @@ function makeBoard(flip, onMove) {
       const cell = e.target.closest('.sq');
       if (!cell || drag) return;
       const sq = +cell.dataset.sq;
-      if (e.button === 2) { ink = sq; el.setPointerCapture(e.pointerId); return; }
+      if (e.button === 2) { if (cancel()) return; ink = sq; el.setPointerCapture(e.pointerId); return; }
       if (e.button) return;
       clearDrawn();
       if (!moves.some(m => m.from === sq)) return tap(sq);
-      drag = { sq, x: e.clientX, y: e.clientY, piece: cell.firstChild, wasPicked: picked === sq };
+      drag = { sq, x: e.clientX, y: e.clientY, piece: cell.firstChild, was: picked };
       drag.piece.classList.add('up');
       pick(sq);
       el.setPointerCapture(e.pointerId);
@@ -3420,41 +3439,67 @@ function makeBoard(flip, onMove) {
         paint();
       }
       if (!drag) return;
-      const { sq, piece, wasPicked } = drag;
+      const { sq, piece, was } = drag;
       drag = null;
       piece.style.transform = '';
       piece.classList.remove('up');
-      if (to === sq) { if (wasPicked) pick(-1); } else if (!tryMove(to, true)) pick(-1);
+      if (to !== sq) { if (!tryMove(to, true)) pick(-1); }
+      else if (was === sq) pick(-1);
+      else if (can(was, sq)) { picked = was; tryMove(sq, false); } // a premove that takes back on a square of your own
     };
   }
 
-  // marks: { last: [from, to], hint: [from, to], arrows: a list of [from, to] instead of a hint, right: is the last move right?, wrong: square, slide: [from, to], active: may the user move?, mood: 'good' or 'bad' }
+  // marks: { last: [from, to], hint: [from, to], arrows: a list of [from, to] instead of a hint, right: is the last move right?, wrong: square, slide: [from, to], active: may the user move?, wait: may the user premove?, mood: 'good' or 'bad', still: no pop-in }
   // Puts a Game Review label on the last move.
   const brand = (mark, last) => cells.forEach((c, sq) => {
     c.querySelector('.label')?.remove();
     if (sq === mark?.sq) c.append(seal(mark.kind, 'badge label'));
     c.style.setProperty('--tint', mark && last.includes(sq) ? `color-mix(in srgb, ${KINDS[mark.kind][1]} 62%, transparent)` : '');
   });
-  const draw = (state, { last = [], hint, arrows = hint ? [hint] : [], right, wrong, slide, active, mark, mood = '' } = {}) => {
+  const draw = (state, options = {}) => {
+    const { last = [], hint, arrows = hint ? [hint] : [], right, wrong, slide, active, wait, mark, mood = '', still } = options;
+    const held = planning && drag, kept = planning ? picked : -1; // the turn may change while a piece is in the hand
+    scene = [state, options];
+    clearTimeout(due);
     el.dataset.mood = mood;
     if (onMove) tally(state);
     moves = active ? legalMoves(state) : [];
+    if (active ? wrong !== undefined || (ahead.length && !can(ahead[0].from, ahead[0].to)) : !wait) ahead = [];
+    planning = !!wait || ahead.length > 0;
+    const plan = new Set(ahead.flatMap(m => [m.from, m.to])), view = planning ? ahead.reduce((s, m) => ({ ...play(s, m), white: !flip }), { ...state, white: !flip }) : state;
+    if (planning) moves = premoves(view);
     drag = null;
     pick(-1);
-    hinted = arrows;
+    hinted = ahead.length ? [] : arrows;
     clearDrawn();
     cells.forEach((c, sq) => {
-      const p = state.b[sq], color = isWhite(p) ? 'white' : 'black';
+      const p = view.b[sq], color = isWhite(p) ? 'white' : 'black';
       c.innerHTML = p === '.' ? '' : pieceSvg(color[0] + p.toLowerCase());
-      if (sq === wrong || (right && sq === last[1])) c.append(h('i', { className: sq === wrong ? 'badge bad' : 'badge' }, icon(sq === wrong ? 'cross' : 'check')));
+      if (sq === wrong || (right && sq === last[1] && !plan.has(sq))) c.append(h('i', { className: sq === wrong ? 'badge bad' : 'badge', style: still ? 'animation: none' : '' }, icon(sq === wrong ? 'cross' : 'check')));
+      c.classList.toggle('ahead', plan.has(sq));
       c.classList.toggle('last', !right && last.includes(sq));
       c.classList.toggle('right', !!right && last.includes(sq));
       c.classList.toggle('wrong', sq === wrong);
       c.classList.toggle('mine', moves.some(m => m.from === sq));
-      if (onMove) c.ariaLabel = squareName(sq) + (p === '.' ? '' : `, ${color} ${NAMES[p.toLowerCase()]}`) + (hint?.includes(sq) ? ', hint' : '');
+      if (onMove) c.ariaLabel = squareName(sq) + (p === '.' ? '' : `, ${color} ${NAMES[p.toLowerCase()]}`) + (hint?.includes(sq) ? ', hint' : '') + (plan.has(sq) ? ', premove' : '');
     });
     brand(mark, last);
-    if (slide && moving()) {
+    if (moves.some(m => m.from === kept)) {
+      pick(kept);
+      if (held) {
+        const piece = cells[kept].firstChild;
+        piece.classList.add('up');
+        piece.style.transform = held.piece.style.transform;
+        drag = { ...held, piece };
+      }
+    }
+    // Your turn: play the first premove, a moment later so the reply can be seen.
+    if (active && ahead.length) due = setTimeout(() => {
+      if (!el.isConnected) return;
+      const { from, to } = ahead.shift();
+      onMove(from, to, true);
+    }, 200);
+    if (slide && moving() && view.b[slide[1]] === state.b[slide[1]]) {
       const [from, to] = slide, sign = flip ? -1 : 1, piece = cells[to].firstChild;
       const dx = sign * (from % 8 - to % 8) * 100, dy = sign * ((from >> 3) - (to >> 3)) * 100;
       piece.classList.add('up');
@@ -3470,7 +3515,7 @@ function makeBoard(flip, onMove) {
     mark.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .2 }, { transform: 'scale(1)', opacity: 1, offset: .65 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 1100, easing: 'ease-out' })
       .onfinish = () => mark.remove();
   };
-  return { el, frame, taken, draw, brand, shake, stamp, point: arrows => { hinted = arrows; paint(); } };
+  return { el, frame, taken, draw, brand, shake, stamp, cancel, planned: () => ahead.length, point: arrows => { hinted = arrows; paint(); } };
 }
 
 const swap = (old, now) => old && (old.frame ?? old.el).replaceWith(now.frame ?? now.el);
@@ -4249,7 +4294,7 @@ function playScreen(course, plan) {
     const over = ply === line.steps.length, mine = !over && (ply % 2 === 0) === white, step = line.steps[ply];
     tries = 0;
     hint.disabled = !mine;
-    board.draw(state(), { last: last(), slide: slide && last(), active: mine, right, mood: right || over ? 'good' : '', hint: mine && guided ? [step.from, step.to] : undefined });
+    board.draw(state(), { last: last(), slide: slide && last(), active: mine, wait: !mine && !over, right, mood: right || over ? 'good' : '', hint: mine && guided ? [step.from, step.to] : undefined });
     gauge.show(state());
     here = [o.side, line.steps.slice(0, ply)];
     sheet.draw(here[1]);
@@ -4259,7 +4304,7 @@ function playScreen(course, plan) {
     if (mine) return tell('turn', learning ? 'Your move, from memory' : 'Your move', answer());
     if (right) tell('good', guided ? 'Good' : 'Correct!', label(ply - 1));
     else tell('turn', 'Watch the board', answer());
-    timer = setTimeout(() => { knockFor(step); ply++; advance(true); }, right ? 750 : 380);
+    timer = setTimeout(() => { knockFor(step); ply++; advance(true); }, right && !board.planned() ? 750 : 380);
   }
   function attempt(from, to, dragged) {
     const want = line.steps[ply];
@@ -5145,7 +5190,7 @@ function botGame(level, lines, saved = {}) {
   function draw(slide) {
     const last = steps.at(-1), state = now();
     seen = steps.length;
-    board.draw(state, { last: last && [last.from, last.to], slide: slide && [last.from, last.to], active: !over && myTurn() });
+    board.draw(state, { last: last && [last.from, last.to], slide: slide && [last.from, last.to], active: !over && myTurn(), wait: !over && !myTurn() });
     sheet.draw(steps);
     sheet.el.hidden = false;
     here = [side, [...steps]];
@@ -5203,6 +5248,7 @@ function botGame(level, lines, saved = {}) {
   // Goes back to before your last move.
   function takeBack() {
     turn++;
+    board.cancel();
     do steps.pop(); while (!myTurn());
     if (strayed?.ply >= steps.length) strayed = null;
     board.el.querySelector('.promotion')?.remove();
