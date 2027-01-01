@@ -4498,7 +4498,7 @@ async function findGame(name, id) {
 }
 
 // Ratings on Chess.com run lower than on Lichess: by about 400 points for beginners, and by almost nothing at 2600.
-const toLichess = elo => Math.max(elo, .7944 * elo + 534), fromLichess = elo => Math.min(elo, (elo - 534) / .7944);
+const fromLichess = elo => Math.min(elo, (elo - 534) / .7944);
 const nameOf = (tags, white) => tags[white ? 'White' : 'Black'] || (white ? 'White' : 'Black');
 const eloOf = (tags, white) => parseInt(tags[white ? 'WhiteElo' : 'BlackElo']) || 0;
 const isPlayer = (tags, white) => nameOf(tags, white) === 'You' || (!!player.name && nameOf(tags, white).toLowerCase() === player.name.toLowerCase());
@@ -5781,10 +5781,25 @@ function studyGame(game, me, list) {
 }
 
 // ---------- Insights: what is normal ----------
-// From open Lichess games by players of every level, run through the same code: [value at rating 0, change per rating point, spread of one item, spread between players].
-const NORMAL = {"accuracy":[60.21,0.01029,12.98],"skills":{"opening":[62.94,0.01339,11.71,4],"middlegame":[63.97,0.007788,15.94,4],"endgame":[79.14,0.002744,15.59,4],"punish":[0.3711,0.0001253,0.4919,0.06],"safe":[0.7266,0.00009896,0.2909,0.025],"convert":[0.6134,0.00008628,0.4185,0.08],"defend":[0.3772,-0.00008059,0.4188,0.08],"press":[78.72,0.00371,10.96,4]},"motifs":{"material":[0.4409,-0.0001089,0.5],"trappedPiece":[0.5882,-0.0001089,0.5],"hangingPiece":[0.3513,-0.0001089,0.5],"fork":[0.519,-0.0001089,0.5],"pin":[0.5715,-0.0001089,0.5],"mateIn2":[0.5176,-0.0001089,0.5],"mateIn1":[0.5336,-0.0001089,0.5],"skewer":[0.5277,-0.0001089,0.5],"discoveredAttack":[0.5425,-0.0001089,0.5],"promotion":[0.3946,-0.0001089,0.5],"mateIn3":[0.5447,-0.0001089,0.5],"backRankMate":[0.4959,-0.0001089,0.5]},"style":{"attack":[0.3298,-0.00001899,0.1232],"sharp":[0.07269,-0.00001689,0.02246],"trade":[0.4735,-0.00006846,0.1401],"castle":[0.2299,0.0001631,0.4914],"pawns":[0.2921,-0.000004574,0.09125],"endgame":[0.447,0.0001252,0.4728],"long":[22.06,0.008862,15.51],"speed":[0.6945,0.00001531,0.2922]}};
+// From 10,539 rated Chess.com games of December 2026, run through the same code, apart for each speed: a 1200 in Rapid is not a 1200 in Blitz.
+// Each list has the usual value at every rating in KNOTS. Lichess players are held against 600 Lichess games instead, so no rating is ever converted.
+// SPREAD: [how much one game, move or chance varies, how much players of the same rating differ].
+const KNOTS = [200,500,800,1200,1600,2000,2500];
+const NORMAL = {
+  Bullet: {accuracy:[59,69.8,74,74.8,75.2,79.6,81.7],skills:{opening:[59.6,74.8,81.3,84.1,84.1,87.4,90.2],middlegame:[71.3,72.2,74.7,73.7,74.9,78.3,81.8],endgame:[77.4,82.7,81.9,80.6,82.1,84.9,83],punish:[0.416,0.468,0.531,0.518,0.528,0.553,0.616],safe:[0.693,0.811,0.871,0.887,0.877,0.914,0.933],convert:[0.49,0.625,0.69,0.693,0.687,0.717,0.781],defend:[0.357,0.388,0.328,0.295,0.306,0.283,0.262],press:[68.1,76.2,81.4,81.6,81.1,83.4,85.2]},motifs:{material:[0.458,0.359,0.3,0.277,0.272,0.257,0.213],hangingPiece:[0.429,0.341,0.301,0.264,0.249,0.201,0.174],discoveredAttack:[0.561,0.455,0.411,0.395,0.393,0.353,0.305],mateIn3:[0.482,0.414,0.384,0.391,0.377,0.352,0.313],backRankMate:[0.53,0.376,0.323,0.342,0.316,0.299,0.227],mateIn2:[0.527,0.445,0.384,0.358,0.322,0.305,0.29],mateIn1:[0.727,0.505,0.365,0.335,0.35,0.333,0.293],trappedPiece:[0.554,0.517,0.457,0.394,0.374,0.345,0.335],pin:[0.478,0.429,0.387,0.357,0.317,0.241,0.203],fork:[0.557,0.441,0.387,0.39,0.402,0.357,0.288],promotion:[0.554,0.399,0.277,0.234,0.217,0.172,0.136],skewer:[0.641,0.498,0.384,0.345,0.327,0.313,0.263]},style:{attack:[0.315,0.321,0.3,0.29,0.292,0.287,0.301],sharp:[0.079,0.0561,0.049,0.0485,0.0482,0.0409,0.0369],trade:[0.496,0.484,0.448,0.401,0.374,0.335,0.339],castle:[0.178,0.361,0.44,0.476,0.473,0.573,0.619],pawns:[0.304,0.292,0.292,0.287,0.291,0.29,0.281],endgame:[0.538,0.711,0.656,0.681,0.727,0.694,0.78],long:[25.4,29.9,32.2,34.2,35.6,36.4,41.6],speed:[1.33,1.12,0.951,0.888,0.883,0.855,0.737]}},
+  Blitz: {accuracy:[57.8,69.9,73.7,76.4,79,81.7,85.6],skills:{opening:[59.4,74.5,80.6,84.4,86.8,90.3,93.7],middlegame:[66.3,70.9,73.8,74.9,77.8,80.1,84.7],endgame:[78.8,83.1,83.5,83,84.5,85.1,86.2],punish:[0.429,0.502,0.546,0.564,0.591,0.619,0.673],safe:[0.719,0.816,0.873,0.89,0.913,0.932,0.955],convert:[0.519,0.68,0.728,0.75,0.768,0.79,0.869],defend:[0.326,0.341,0.295,0.247,0.229,0.208,0.158],press:[73.1,80.2,84.1,83.3,83,85.5,87.8]},motifs:{material:[0.445,0.361,0.305,0.266,0.241,0.226,0.191],hangingPiece:[0.402,0.302,0.251,0.203,0.179,0.124,0.0909],discoveredAttack:[0.53,0.432,0.391,0.375,0.367,0.318,0.252],mateIn3:[0.543,0.439,0.374,0.358,0.337,0.322,0.301],backRankMate:[0.525,0.354,0.289,0.311,0.3,0.302,0.251],mateIn2:[0.49,0.401,0.339,0.318,0.284,0.263,0.238],mateIn1:[0.691,0.464,0.318,0.285,0.293,0.274,0.233],trappedPiece:[0.534,0.485,0.414,0.338,0.304,0.266,0.249],pin:[0.511,0.439,0.38,0.336,0.286,0.204,0.163],fork:[0.539,0.409,0.34,0.324,0.316,0.255,0.171],promotion:[0.57,0.404,0.271,0.22,0.199,0.152,0.115],skewer:[0.531,0.403,0.304,0.275,0.264,0.256,0.214]},style:{attack:[0.33,0.332,0.308,0.299,0.29,0.286,0.293],sharp:[0.0767,0.0564,0.0513,0.0465,0.0423,0.0376,0.032],trade:[0.425,0.459,0.421,0.383,0.361,0.331,0.317],castle:[0.168,0.364,0.425,0.49,0.527,0.576,0.603],pawns:[0.292,0.282,0.284,0.287,0.295,0.293,0.287],endgame:[0.554,0.633,0.626,0.62,0.658,0.651,0.7],long:[30.7,30.6,33.3,35,35.6,35.9,41.1],speed:[0.809,0.827,0.768,0.694,0.678,0.789,0.76]}},
+  Rapid: {accuracy:[60,67.9,73.3,77,79.2,83.5,88.1],skills:{opening:[58.9,71.6,78.3,83.4,87.2,91,94.9],middlegame:[72.3,70.6,74.3,75.9,77.2,81.8,87.4],endgame:[81.8,83,83.9,85,85.8,86.7,88.6],punish:[0.384,0.467,0.565,0.592,0.587,0.626,0.71],safe:[0.675,0.784,0.859,0.894,0.91,0.94,0.968],convert:[0.548,0.682,0.759,0.776,0.799,0.833,0.906],defend:[0.288,0.338,0.278,0.226,0.207,0.179,0.117],press:[68.5,76.9,82.5,84.1,85.6,88,90]},motifs:{material:[0.484,0.374,0.294,0.251,0.233,0.209,0.156],hangingPiece:[0.4,0.278,0.209,0.155,0.132,0.0811,0.053],discoveredAttack:[0.569,0.455,0.398,0.363,0.336,0.266,0.182],mateIn3:[0.5,0.414,0.361,0.348,0.319,0.285,0.238],backRankMate:[0.514,0.337,0.263,0.27,0.243,0.232,0.169],mateIn2:[0.497,0.394,0.312,0.276,0.235,0.211,0.188],mateIn1:[0.739,0.492,0.329,0.286,0.293,0.271,0.227],trappedPiece:[0.588,0.531,0.448,0.357,0.306,0.243,0.199],pin:[0.493,0.411,0.344,0.297,0.246,0.161,0.116],fork:[0.574,0.412,0.318,0.287,0.276,0.219,0.144],promotion:[0.584,0.402,0.255,0.195,0.171,0.123,0.0879],skewer:[0.58,0.429,0.311,0.269,0.246,0.227,0.174]},style:{attack:[0.326,0.343,0.325,0.299,0.287,0.285,0.305],sharp:[0.0715,0.06,0.0506,0.0459,0.0418,0.0345,0.0277],trade:[0.397,0.441,0.445,0.385,0.367,0.335,0.335],castle:[0.0843,0.293,0.376,0.433,0.516,0.571,0.57],pawns:[0.292,0.281,0.284,0.282,0.288,0.29,0.28],endgame:[0.55,0.61,0.601,0.624,0.645,0.628,0.731],long:[33.3,32.7,32.1,34.4,35,36,43.5],speed:[0.444,0.521,0.496,0.499,0.53,0.562,0.647]}},
+  Daily: {accuracy:[58.8,70.9,77.7,82.2,85.5,90,93.5],skills:{opening:[57.8,73.4,81.8,87.2,90.4,94.3,97.8],middlegame:[71.5,74.2,78.2,80.4,83.5,87.9,92.6],endgame:[83.3,87,87.8,88,89.3,90.2,89.7],punish:[0.31,0.429,0.548,0.614,0.676,0.754,0.849],safe:[0.656,0.795,0.882,0.923,0.948,0.984,0.99],convert:[0.5,0.677,0.784,0.841,0.885,0.93,0.99],defend:[0.183,0.212,0.168,0.146,0.155,0.154,0.141],press:[70.7,77.6,82,82.4,82.6,85,87.3]},motifs:{material:[0.5,0.372,0.276,0.213,0.18,0.153,0.104],hangingPiece:[0.41,0.291,0.22,0.161,0.133,0.0795,0.0502],discoveredAttack:[0.555,0.451,0.405,0.383,0.371,0.318,0.253],mateIn3:[0.504,0.409,0.35,0.337,0.317,0.297,0.268],backRankMate:[0.518,0.348,0.28,0.292,0.27,0.263,0.204],mateIn2:[0.514,0.412,0.331,0.293,0.251,0.23,0.209],mateIn1:[0.668,0.426,0.268,0.227,0.236,0.222,0.189],trappedPiece:[0.531,0.48,0.408,0.333,0.302,0.266,0.251],pin:[0.483,0.406,0.342,0.295,0.245,0.165,0.125],fork:[0.542,0.395,0.312,0.287,0.277,0.22,0.144],promotion:[0.567,0.399,0.263,0.209,0.186,0.138,0.101],skewer:[0.568,0.43,0.32,0.285,0.272,0.263,0.219]},style:{attack:[0.274,0.289,0.282,0.281,0.285,0.29,0.309],sharp:[0.0699,0.0503,0.0406,0.0357,0.0323,0.0265,0.0224],trade:[0.395,0.425,0.409,0.369,0.347,0.315,0.309],castle:[0.142,0.358,0.459,0.531,0.56,0.599,0.604],pawns:[0.308,0.299,0.298,0.294,0.298,0.295,0.285],endgame:[0.405,0.524,0.534,0.567,0.598,0.579,0.649],long:[26.8,27.8,29.7,32.1,33.2,34,39.6],speed:[0.803,0.828,0.748,0.703,0.71,0.756,0.732]}},
+  Lichess: {accuracy:[62.3,65.4,68.4,72.6,76.7,80.8,85.9],skills:{opening:[65.6,69.6,73.7,79,84.4,89.7,96.4],middlegame:[65.5,67.9,70.2,73.3,76.4,79.5,83.4],endgame:[79.7,80.5,81.3,82.4,83.5,84.6,86],punish:[0.396,0.434,0.471,0.521,0.572,0.622,0.684],safe:[0.746,0.776,0.806,0.845,0.885,0.925,0.974],convert:[0.631,0.657,0.682,0.717,0.751,0.786,0.829],defend:[0.361,0.337,0.313,0.28,0.248,0.216,0.176],press:[79.5,80.6,81.7,83.2,84.7,86.1,88]},motifs:{material:[0.419,0.386,0.354,0.31,0.267,0.223,0.169],trappedPiece:[0.566,0.534,0.501,0.458,0.414,0.37,0.316],hangingPiece:[0.33,0.297,0.264,0.221,0.177,0.133,0.0791],fork:[0.497,0.465,0.432,0.388,0.345,0.301,0.247],pin:[0.55,0.517,0.484,0.441,0.397,0.354,0.299],mateIn2:[0.496,0.463,0.43,0.387,0.343,0.3,0.245],mateIn1:[0.512,0.479,0.446,0.403,0.359,0.316,0.261],skewer:[0.506,0.473,0.441,0.397,0.353,0.31,0.255],discoveredAttack:[0.521,0.488,0.455,0.412,0.368,0.325,0.27],promotion:[0.373,0.34,0.307,0.264,0.22,0.177,0.122],mateIn3:[0.523,0.49,0.458,0.414,0.37,0.327,0.272],backRankMate:[0.474,0.441,0.409,0.365,0.322,0.278,0.224]},style:{attack:[0.326,0.32,0.315,0.307,0.299,0.292,0.282],sharp:[0.0693,0.0642,0.0592,0.0524,0.0457,0.0389,0.0305],trade:[0.46,0.439,0.419,0.391,0.364,0.337,0.302],castle:[0.263,0.311,0.36,0.426,0.491,0.556,0.638],pawns:[0.291,0.29,0.288,0.287,0.285,0.283,0.281],endgame:[0.472,0.51,0.547,0.597,0.647,0.697,0.76],long:[23.8,26.5,29.1,32.7,36.2,39.8,44.2],speed:[0.698,0.702,0.707,0.713,0.719,0.725,0.733]}},
+};
+const SPREAD = {skills:{opening:[11.8,3.43],middlegame:[15.5,3.05],endgame:[15.8,1.39],punish:[0.491,0.0572],safe:[0.364,0.023],convert:[0.414,0.0711],defend:[0.424,0.0273],press:[10.4,2.85]},motifs:{material:[0.444,0.0879],hangingPiece:[0.444,0.0879],discoveredAttack:[0.444,0.0879],mateIn3:[0.444,0.0879],backRankMate:[0.444,0.0879],mateIn2:[0.444,0.0879],mateIn1:[0.444,0.0879],trappedPiece:[0.444,0.0879],pin:[0.444,0.0879],fork:[0.444,0.0879],promotion:[0.444,0.0879],skewer:[0.444,0.0879]},style:{attack:[0.123,0.0358],sharp:[0.0225,0.00508],trade:[0.145,0.0384],castle:[0.452,0.18],pawns:[0.0885,0.0235],endgame:[0.465,0.0794],long:[15.3,2.96],speed:[0.224,0.144]}};
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
-const usual = (id, rating) => NORMAL.skills[id][0] + NORMAL.skills[id][1] * rating;
+// What is usual for these games: each one counts with its own speed and your rating in it.
+const usualIn = (studies, own) => (kind, id) => mean(studies.map(s => {
+  const table = player.site === 'Lichess' ? NORMAL.Lichess : NORMAL[speedOf(s.game.tags)] ?? NORMAL.Blitz, list = id ? table[kind][id] : table[kind];
+  const rating = Math.max(KNOTS[0], Math.min(KNOTS.at(-1), s.elo || own)), i = KNOTS.findIndex((_, k) => rating <= KNOTS[k + 1]);
+  return list[i] + (list[i + 1] - list[i]) * (rating - KNOTS[i]) / (KNOTS[i + 1] - KNOTS[i]);
+}));
 // 50 is normal for your rating. A few games say little, so the score starts at 50 and moves away as the evidence grows.
 const lean = (value, normal, n, item, players) => (value - normal) / players * n / (n + (item / players) ** 2);
 const SKILLS = {
@@ -5794,18 +5809,18 @@ const SKILLS = {
 };
 const pct = v => `${Math.round(v * 100)}%`;
 // Turns all games into findings: { id, name, score, big, about, normal, share, usual, missed, found, themes }.
-function findings(studies, rating) {
+function findings(studies, usual) {
   const marks = studies.flatMap(s => s.marks), out = [], push = (id, value, items, extra) => {
     if (!items) return;
-    const [, , item, players] = NORMAL.skills[id], normal = usual(id, rating), z = lean(value, normal, items, item, players), [name, , themes] = SKILLS[id];
+    const [item, players] = SPREAD.skills[id], normal = usual('skills', id), z = lean(value, normal, items, item, players), [name, , themes] = SKILLS[id];
     out.push({ id, name, skill: true, z, score: Math.max(4, Math.min(96, 50 + 22 * z)), themes, n: items, value, usual: normal, ...extra });
   };
   const worst = list => list.filter(m => m.loss > .05).sort((a, b) => b.loss - a.loss), moves = list => ({ missed: worst(list), found: list.filter(m => !m.book && m.slip > .1 && m.loss < .02).sort((a, b) => b.slip - a.slip) });
   ['opening', 'middlegame', 'endgame'].forEach((id, p) => {
     const parts = studies.map(s => s.marks.filter(m => m.phase === p)).filter(l => l.length >= 5);
-    if (parts.length) { const value = mean(parts.map(grade)); push(id, value, parts.length, { big: value.toFixed(1), about: 'accuracy in this part of the game', against: `Usual at your level: ${usual(id, rating).toFixed(1)}`, share: value / 100, mark: usual(id, rating) / 100, ...moves(parts.flat()) }); }
+    if (parts.length) { const value = mean(parts.map(grade)); push(id, value, parts.length, { big: value.toFixed(1), about: 'accuracy in this part of the game', against: `Usual at your level: ${usual('skills', id).toFixed(1)}`, share: value / 100, mark: usual('skills', id) / 100, ...moves(parts.flat()) }); }
   });
-  const rate = (id, list, good, about, extra) => { if (!list.length) return; const value = list.filter(good).length / list.length; push(id, value, list.length, { big: pct(value), about, against: `Usual at your level: ${pct(usual(id, rating))}`, share: value, mark: usual(id, rating), missed: list.filter(m => !good(m)).sort((a, b) => b.loss - a.loss), found: list.filter(good), ...extra }); };
+  const rate = (id, list, good, about, extra) => { if (!list.length) return; const value = list.filter(good).length / list.length; push(id, value, list.length, { big: pct(value), about, against: `Usual at your level: ${pct(usual('skills', id))}`, share: value, mark: usual('skills', id), missed: list.filter(m => !good(m)).sort((a, b) => b.loss - a.loss), found: list.filter(good), ...extra }); };
   const gifts = marks.filter(m => m.i > 5 && m.slip >= .15 && m.had > .3), punished = gifts.filter(m => m.loss <= .05).length;
   rate('punish', gifts, m => m.loss <= .05, `of their mistakes punished. You let ${gifts.length - punished} of ${gifts.length} go.`);
   const calm = marks.filter(m => m.i > 7 && m.had > .15 && m.had < .85), bad = calm.filter(m => m.loss >= .15).length;
@@ -5815,18 +5830,18 @@ function findings(studies, rating) {
     const list = studies.filter(s => s.curve.some(test));
     if (!list.length) return;
     const value = mean(list.map(s => s.points)), turn = s => s.marks.filter(m => pick(m)).sort((a, b) => b.loss - a.loss)[0];
-    push(id, value, list.length, { big: pct(value), about: about(list), against: `Usual at your level: ${pct(usual(id, rating))}`, share: value, mark: usual(id, rating), missed: list.filter(s => s.points < (id === 'convert' ? 1 : .5)).map(turn).filter(Boolean), found: list.filter(s => s.points >= (id === 'convert' ? 1 : .5)).map(s => s.marks.filter(m => id === 'convert' ? m.had >= .85 : m.had <= .3).sort((a, b) => b.slip - a.slip)[0]).filter(Boolean) });
+    push(id, value, list.length, { big: pct(value), about: about(list), against: `Usual at your level: ${pct(usual('skills', id))}`, share: value, mark: usual('skills', id), missed: list.filter(s => s.points < (id === 'convert' ? 1 : .5)).map(turn).filter(Boolean), found: list.filter(s => s.points >= (id === 'convert' ? 1 : .5)).map(s => s.marks.filter(m => id === 'convert' ? m.had >= .85 : m.had <= .3).sort((a, b) => b.slip - a.slip)[0]).filter(Boolean) });
   };
   swing('convert', v => v >= .85, list => `scored from winning positions. You had one in ${list.length} ${list.length === 1 ? 'game' : 'games'} and won ${list.filter(s => s.points === 1).length}.`, m => m.had >= .6);
   swing('defend', v => v <= .15, list => `scored from losing positions. You were losing in ${list.length} ${list.length === 1 ? 'game' : 'games'} and saved ${list.filter(s => s.points > 0).length}.`, m => m.had >= .1);
   const rushed = studies.map(s => s.marks.filter(m => m.clock < .2 && m.had > .1 && m.had < .9)).filter(l => l.length >= 4);
-  if (rushed.length) { const value = mean(rushed.map(l => mean(l.map(m => m.accuracy)))); push('press', value, rushed.length, { big: value.toFixed(1), about: `accuracy with under a fifth of your time left, in ${rushed.length} ${rushed.length === 1 ? 'game' : 'games'}`, against: `Usual at your level: ${usual('press', rating).toFixed(1)}`, share: value / 100, mark: usual('press', rating) / 100, ...moves(rushed.flat()) }); }
+  if (rushed.length) { const value = mean(rushed.map(l => mean(l.map(m => m.accuracy)))); push('press', value, rushed.length, { big: value.toFixed(1), about: `accuracy with under a fifth of your time left, in ${rushed.length} ${rushed.length === 1 ? 'game' : 'games'}`, against: `Usual at your level: ${usual('skills', 'press').toFixed(1)}`, share: value / 100, mark: usual('skills', 'press') / 100, ...moves(rushed.flat()) }); }
   // Tactics by name.
   const tries = studies.flatMap(s => s.tries), gave = studies.flatMap(s => s.gave);
   for (const [id, [name, themes]] of Object.entries(MOTIFS)) {
-    const list = tries.filter(t => t.kinds.includes(id)), missed = list.filter(t => !t.found), fallen = gave.filter(t => t.kinds.includes(id)), [at0, per, item] = NORMAL.motifs[id] ?? [.4, 0, .5];
+    const list = tries.filter(t => t.kinds.includes(id)), missed = list.filter(t => !t.found), fallen = gave.filter(t => t.kinds.includes(id)), [item, players] = SPREAD.motifs[id];
     if (!list.length && !fallen.length) continue;
-    const normal = Math.max(.02, Math.min(.95, at0 + per * rating)), share = list.length ? missed.length / list.length : 0, z = list.length ? -lean(share, normal, list.length, item, .1) : 0;
+    const normal = Math.max(.02, Math.min(.95, usual('motifs', id))), share = list.length ? missed.length / list.length : 0, z = list.length ? -lean(share, normal, list.length, item, players) : 0;
     out.push({ id, name, z, score: Math.max(4, Math.min(96, 50 + 22 * z)), themes, n: list.length, value: share, usual: normal, big: pct(share), about: `missed, ${missed.length} of ${list.length}`, against: `Usual at your level: ${pct(normal)}`, share, mark: normal, low: true, missed: missed.map(t => t.mark).sort((a, b) => b.loss - a.loss), found: list.filter(t => t.found).map(t => t.mark), fallen: fallen.map(t => t.mark).sort((a, b) => b.loss - a.loss) });
   }
   return out;
@@ -5883,7 +5898,7 @@ const card = (title, about, ...kids) => h('section', { className: 'panel card-bo
 // ---------- Insights: the page ----------
 const scope = { count: 50, speed: 'All' };
 try { Object.assign(scope, JSON.parse(localStorage.getItem('rooky-scope'))); } catch { /* start fresh */ }
-let insight; // the last report: { who, scope, studies, rating, list }
+let insight; // the last report: { who, scope, studies, usual, own, list }
 let insightTab = 'Overview';
 
 function insightsScreen() {
@@ -5961,9 +5976,9 @@ async function analyzeGames() {
   if (!studies.length) return fail('None of these games could be read.');
   studies.sort((a, b) => b.at - a.at);
   const elos = studies.map(s => s.elo).filter(Boolean), own = elos.length ? mean(elos.slice(0, 20)) : 1200;
-  const rating = player.site === 'Lichess' ? own : toLichess(own);
+  const usual = usualIn(studies, own);
   if (!insight) insightTab = 'Overview';
-  insight = { who, scope: asked, studies, rating, own, list: findings(studies, rating) };
+  insight = { who, scope: asked, studies, usual, own, list: findings(studies, usual) };
   insightsScreen();
 }
 
@@ -5986,7 +6001,7 @@ function split({ list }) {
 }
 function overviewTab(data) {
   const { studies, list, own } = data, [won, drawn, lost] = tally(studies), { weak, strong } = split(data), elos = studies.filter(s => s.elo).map(s => s.elo), oneSpeed = new Set(studies.map(s => speedOf(s.game.tags))).size === 1;
-  const accuracy = mean(studies.map(s => s.accuracy).filter(a => a !== null)), normal = NORMAL.accuracy[0] + NORMAL.accuracy[1] * data.rating, change = elos.length > 1 && oneSpeed ? elos[0] - elos.at(-1) : 0;
+  const accuracy = mean(studies.map(s => s.accuracy).filter(a => a !== null)), normal = data.usual('accuracy'), change = elos.length > 1 && oneSpeed ? elos[0] - elos.at(-1) : 0;
   const tile = (value, label, ...more) => h('div', { className: 'panel tile-box' }, h('b', { textContent: value }), h('strong', { textContent: label }), ...more);
   const skills = Object.keys(SKILLS).map(id => list.find(x => x.id === id)).filter(Boolean);
   // Five moves per point, only while the game is open (in a decided game nearly every move is fine), as long as at least five games, and one in ten, get that far.
@@ -6002,7 +6017,7 @@ function overviewTab(data) {
       ...stages.length > 2 ? [card('Accuracy During the Game', 'How accurate your moves are as a game goes on. Moves in games already won or lost are left out.', lineChart(stages))] : []),
       card('Work on These', 'Your biggest weaknesses, worst first.', ...weak.length ? weak.map(x => findingRow(x)) : [h('p', { textContent: 'Nothing stands out. Nice.' })]),
       card('You\u2019re Good at These', 'Your biggest strengths, best first.', ...strong.length ? strong.map(x => findingRow(x, true)) : [h('p', { textContent: 'Nothing stands out yet. Keep playing.' })])),
-    h('p', { className: 'mute fine', textContent: '\u201cUsual at your level\u201d comes from 600 open Lichess games of 3 to 15 minutes, measured the same way.' }),
+    h('p', { className: 'mute fine', textContent: player.site === 'Lichess' ? '\u201cUsual at your level\u201d comes from 600 open Lichess games of 3 to 15 minutes, measured the same way.' : '\u201cUsual at your level\u201d comes from 10,539 rated Chess.com games, measured the same way. Every game is compared with players of your rating at that speed.' }),
   ];
 }
 function tacticsTab({ list, studies }) {
@@ -6045,7 +6060,7 @@ function openingsTab({ studies }) {
   };
   return [...lost.length ? [card('Where You Leave Your Courses', 'You were following a Rooky course, then played a different move.', h('div', { className: 'tiles' }, ...lost.map(tile)))] : [], h('div', { className: 'duo' }, table(true), table(false))];
 }
-function timeTab({ studies, rating }) {
+function timeTab({ studies }) {
   const timed = studies.filter(s => s.marks.some(m => m.spent !== undefined)), moves = timed.flatMap(s => s.marks.filter(m => m.spent !== undefined && !m.book));
   if (moves.length < 30) return [card('Time', '', h('p', { textContent: 'These games have no clock times, or too few moves to say something about your time.' }))];
   const secs = v => v >= 60 ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}` : `${v < 10 ? v.toFixed(1) : Math.round(v)} s`, flagged = studies.filter(s => s.points === 0 && howEnded(s.game) === 'on time').length, won = studies.filter(s => s.points === 1 && howEnded(s.game) === 'on time').length;
@@ -6062,9 +6077,8 @@ function timeTab({ studies, rating }) {
 }
 const STYLE_WORDS = { attack: ['you attack more', 'you attack less'], sharp: ['your games are wilder', 'your games are calmer'], trade: ['you trade more pieces', 'you keep more pieces on'], castle: ['you castle earlier', 'you castle later or not at all'], pawns: ['you push more pawns', 'you push fewer pawns'], endgame: ['you reach more endgames', 'you reach fewer endgames'], long: ['your games are longer', 'your games are shorter'], speed: ['you use more of your time', 'you play faster'] };
 const STYLE = { attack: ['Attacking', 'Moves into the other half of the board'], sharp: ['Wild Games', 'How much the advantage swings'], trade: ['Trading', 'Pieces off the board by move 20'], castle: ['Early Castling', 'Castled within 10 moves'], pawns: ['Pawn Pushing', 'Share of pawn moves'], endgame: ['Endgames', 'Games that reach an endgame'], long: ['Long Games', 'Moves per game'], speed: ['Taking Time', 'How much of your clock you use'] };
-function moreTab({ studies, rating }) {
-  const spread = { attack: .05, sharp: .012, trade: .1, castle: .2, pawns: .04, endgame: .15, long: 6, speed: .18 };
-  const style = Object.entries(STYLE).map(([id, [name, note]]) => { const values = studies.map(s => s.style[id]).filter(v => v !== undefined); if (values.length < 3) return; const [a, b, sd] = NORMAL.style[id]; return { id, name, note, score: Math.max(5, Math.min(95, 50 + 22 * lean(mean(values), a + b * rating, values.length, sd, spread[id]))) }; }).filter(Boolean);
+function moreTab({ studies, usual }) {
+  const style = Object.entries(STYLE).map(([id, [name, note]]) => { const values = studies.map(s => s.style[id]).filter(v => v !== undefined); if (values.length < 3) return; const [item, players] = SPREAD.style[id]; return { id, name, note, score: Math.max(5, Math.min(95, 50 + 22 * lean(mean(values), usual('style', id), values.length, item, players))) }; }).filter(Boolean);
   const top = [...style].sort((a, b) => Math.abs(b.score - 50) - Math.abs(a.score - 50))[0];
   const moves = studies.flatMap(s => s.marks), pieces = [...'pnbrqk'].map(p => [p, moves.filter(m => !m.book && m.step.before.b[m.step.from].toLowerCase() === p)]).filter(x => x[1].length > 9).map(([p, list]) => ({ p, v: mean(list.map(m => m.accuracy)), n: list.length })).sort((a, b) => b.v - a.v);
   const ends = (points, title) => { const list = studies.filter(s => s.points === points), by = new Map(); for (const s of list) { const how = howEnded(s.game).replace(/^by /, '') || 'other'; by.set(how, (by.get(how) ?? 0) + 1); } return card(title, '', ...list.length ? [barRows([...by].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name: name[0].toUpperCase() + name.slice(1), share: n / list.length, text: `${n}` })))] : [h('p', { textContent: 'None in these games.' })]); };
