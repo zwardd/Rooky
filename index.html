@@ -5884,7 +5884,7 @@ const card = (title, about, ...kids) => h('section', { className: 'panel card-bo
 // ---------- Insights: the page ----------
 const scope = { count: 50, speed: 'All' };
 try { Object.assign(scope, JSON.parse(localStorage.getItem('rooky-scope'))); } catch { /* start fresh */ }
-let insight; // the last report: { who, studies, rating, list }
+let insight; // the last report: { who, scope, studies, rating, list }
 let insightTab = 'Overview';
 
 function insightsScreen() {
@@ -5896,8 +5896,9 @@ function insightsScreen() {
   }
   const who = `${player.site} ${player.name}`;
   if (insight?.who !== who) insight = undefined;
+  if (insight) store('rooky-scope', Object.assign(scope, insight.scope)); // after Cancel, the buttons show what the report is about
   const go = button('btn primary', () => analyzeGames(), insight ? 'Analyze Again' : 'Analyze My Games');
-  const pick = key => value => { scope[key] = value; store('rooky-scope', scope); };
+  const pick = key => value => { if (scope[key] === value) return; scope[key] = value; store('rooky-scope', scope); if (insight) analyzeGames(); };
   const controls = h('div', { className: insight ? 'filters' : 'filters tall' }, h('div', {}, h('span', { className: 'mute', textContent: 'Last rated games' }), segs('How many games', [10, 25, 50, 100, 200, 500], scope.count, pick('count'))),
     h('div', {}, h('span', { className: 'mute', textContent: 'Time control' }), segs('Time control', ['All', 'Bullet', 'Blitz', 'Rapid', 'Daily'], scope.speed, pick('speed'), id => id === 'All' ? [] : speedIcon(id))), ...insight ? [] : [go]);
   if (!insight) {
@@ -5914,6 +5915,7 @@ function insightsScreen() {
 async function analyzeGames() {
   section = 'insights';
   const fillBar = h('i', {}), text = h('p', { role: 'status', textContent: 'Getting your games...' }), small = h('p', { className: 'mute' }), who = `${player.site} ${player.name}`;
+  const asked = { ...scope };
   let gone = false, crew = [];
   show(['Insights', insightsScreen, 'insights'], heading('Looking Through Your Games'), h('section', { className: 'panel progress' }, h('span', { className: 'meter' }, fillBar), text, small, h('div', { className: 'row' }, button('btn', () => insightsScreen(), 'Cancel'))));
   leave = () => { gone = true; crew.forEach(w => w.terminate()); };
@@ -5961,8 +5963,8 @@ async function analyzeGames() {
   studies.sort((a, b) => b.at - a.at);
   const elos = studies.map(s => s.elo).filter(Boolean), own = elos.length ? mean(elos.slice(0, 20)) : 1200;
   const rating = player.site === 'Lichess' ? own : toLichess(own);
-  insight = { who, studies, rating, own, list: findings(studies, rating) };
-  insightTab = 'Overview';
+  if (!insight) insightTab = 'Overview';
+  insight = { who, scope: asked, studies, rating, own, list: findings(studies, rating) };
   insightsScreen();
 }
 
