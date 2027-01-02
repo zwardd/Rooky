@@ -4591,23 +4591,31 @@ const threatensMate = ({ state }) => !inCheck(state, state.white) && legalMoves(
 const threat = step => mated(step.state) ? '' : isGift(step) ? 'gift' : threatensMate(step) ? 'mate' : targets(step).length > 1 ? 'fork' : '';
 const takesBack = (step, last) => !!last && last.to === step.to && last.before.b[last.to] !== '.';
 
+// In pawns for the side that moved. From WINNING up a move is never worse than Good, as on Chess.com: +9 to +6 wins just the same.
+// Chess.com gives no numbers, so both are our own. Above DECIDED a sacrifice proves nothing anymore.
+const WINNING = 5, DECIDED = 10;
+const lead = ({ score: { cp, mate, ahead } }, white) => (white ? 1 : -1) * (mate === undefined ? cp / 100 : ahead * Infinity);
+
 // last: the mark of the move before. Both positions must have been looked at by the engine.
 function judge(step, last, rating, theory) {
   const { before, state, from, to } = step, white = before.white, k = steep(rating), value = line => chance(line.score, white, k);
   const [top, second] = minds.get(spot(before)), replies = minds.get(spot(state)), first = top.pv[0] === uciOf(step), back = takesBack(step, last?.step);
   const had = value(top), got = value(replies[0]), mating = ({ score: { mate, ahead } }) => mate && (ahead > 0) !== white; // the other side can force checkmate
-  const loss = first ? 0 : Math.max(mating(replies[0]) && !mating(top) ? .15 : 0, had - got), other = first ? second && value(second) : had;
+  const safe = lead(replies[0], white) >= WINNING, full = first ? 0 : Math.max(mating(replies[0]) && !mating(top) ? .15 : 0, had - got), loss = safe ? Math.min(full, .05) : full, other = first ? second && value(second) : had;
   const free = back || (rating >= 1000 && before.b[to] !== '.' && wins(before, to) > 1); // anyone would take that
   const tricky = () => {
     const forward = before.b[to] !== '.' || inCheck(state, state.white) || (white ? to >> 3 <= from >> 3 : to >> 3 >= from >> 3), kind = forward && !back && threat(step);
     return kind && replies[1] && value(replies[1]) - value(replies[0]) >= .08 && kind !== threat(follow(before, top.pv.slice(0, 1))[0]);
   };
   const gave = offer(step), fresh = gave >= 0 && gave !== last?.last?.gave; // a piece that already hung a move ago is not a new sacrifice
+  // Still winning after giving up a piece, and it cost less than that piece is worth: not just a piece left hanging.
+  const grand = safe && fresh && lead(top, white) < DECIDED && lead(top, white) - lead(replies[0], white) < worth(state.b[gave]);
   const kind = theory ? 'book' : mated(state) ? 'best' : legalMoves(before).length === 1 ? 'forced'
-    : loss <= .02 ? (got >= .45 && other < .93 && fresh && isGift(step) ? 'brilliant' : first && had - other >= .15 && got >= .4 && !free ? 'great' : first || loss < .003 ? 'best' : 'excellent')
-    : loss <= .1 && tricky() ? 'tricky' : loss <= .05 ? 'good' : loss <= .1 ? 'inaccuracy'
+    : (grand || loss <= .02 && got >= .45 && other < .93 && fresh) && isGift(step) ? 'brilliant'
+    : loss <= .02 ? (first && had - other >= .15 && got >= .4 && !free ? 'great' : first || loss < .003 ? 'best' : 'excellent')
+    : !safe && loss <= .1 && tricky() ? 'tricky' : loss <= .05 ? 'good' : loss <= .1 ? 'inaccuracy'
     : last?.loss >= .1 && had >= .7 && got >= .35 ? 'miss' : loss <= .2 ? 'mistake' : 'blunder';
-  return { kind, loss, step, had, got, other, last, gave };
+  return { kind, loss, step, had, got, other, last, gave, safe };
 }
 
 // ---------- Game review: the coach's words ----------
@@ -4646,7 +4654,7 @@ function praise(step, last, next) {
   return '';
 }
 function explain(mark, last) {
-  const { kind, step, had, got, other } = mark, { before, state } = step, white = before.white, foe = white ? 'Black' : 'White';
+  const { kind, step, had, got, other, safe } = mark, { before, state } = step, white = before.white, foe = white ? 'Black' : 'White';
   const [top] = minds.get(spot(before)), next = minds.get(spot(state))[0], good = () => praise(step, last, next);
   const gift = () => { const sq = offer(step); return sq < 0 ? '' : NAMES[state.b[sq].toLowerCase()]; };
   if (kind === 'book') return 'It\u2019s a known opening move.';
@@ -4656,6 +4664,7 @@ function explain(mark, last) {
   if (kind === 'tricky') return `${{ gift: `It offers a ${gift()}.`, mate: 'It threatens checkmate.', fork: 'It attacks two pieces at the same time.' }[threat(step)]} The engine likes another move more, but ${foe} has only one good answer.`;
   if (kind === 'best') return good() || 'The engine would play this too.';
   if (kind === 'excellent') return good() || 'It\u2019s almost as good as the best move.';
+  if (kind === 'good' && safe) return `${top.score.mate && (top.score.ahead > 0) === white ? `There was a forced checkmate in ${top.score.mate}` : 'There was a better move'}, but this still wins easily.`;
   if (kind === 'good') return 'A decent move, but there was a better one.';
   const line = trade([step, ...follow(state, next.pv.slice(0, 7))], white), best = trade(follow(before, top.pv.slice(0, 8)), white);
   const why = next.score.mate && (next.score.ahead > 0) !== white ? `It lets ${foe} force checkmate in ${next.score.mate}.`
